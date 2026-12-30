@@ -1,3 +1,9 @@
+# [1.17.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.16.0...v1.17.0) (2026-12-30)
+
+### Features
+
+* deploy to github pages and remove the router ([#161](https://github.com/marcel-tov/angular-sudoku/issues/161)) ([f86a92d](https://github.com/marcel-tov/angular-sudoku/commit/f86a92d7b7618f3784d4ff2ddf10e6eff83618c0))
+
 # [1.16.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.15.1...v1.16.0) (2026-12-30)
 
 ### Features
