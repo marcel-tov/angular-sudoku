@@ -1,9 +1,7 @@
 .page-not-found {
   &__grid {
-    margin: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    max-width: 360px;
+    margin: 10px auto;
   }
 }
 

@@ -1,39 +1,32 @@
 import {Clipboard} from '@angular/cdk/clipboard';
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {provideRouter} from '@angular/router';
+import {MatSnackBar} from '@angular/material/snack-bar';
 import {type Mock} from 'vitest';
 import {clickButton, find, render, textOf} from '../../../testing/component';
-import {getEmptyGrid} from '../grid-helper/empty-row';
-import {SudokuGrid} from '../grid-helper/types';
-import {NotificationModule} from '../notification/notification.module';
-import {NotificationService} from '../notification/notification.service';
+import {parseGrid} from '../sudoku/grid';
 import {ShareDialogComponent} from './share-dialog.component';
 
 describe('ShareDialogComponent', () => {
-    const link: string = `${window.location.origin}/123456789${'.'.repeat(72)}`;
+    const puzzle = `123456789${'.'.repeat(72)}`;
+    const link = `${window.location.origin}/${puzzle}`;
     let fixture: ComponentFixture<ShareDialogComponent>;
     let close: Mock;
     let copy: Mock;
-    let showSuccess: Mock;
+    let open: Mock;
 
     beforeEach(() => {
         close = vi.fn();
         copy = vi.fn();
-        showSuccess = vi.fn();
-        const grid: SudokuGrid = getEmptyGrid();
-        grid[0] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        open = vi.fn();
         TestBed.configureTestingModule({
             providers: [
-                provideRouter([]),
                 {provide: MatDialogRef, useValue: {close}},
-                {provide: MAT_DIALOG_DATA, useValue: {grid}},
+                {provide: MAT_DIALOG_DATA, useValue: {grid: parseGrid(puzzle)}},
                 {provide: Clipboard, useValue: {copy}},
-                {provide: NotificationService, useValue: {showSuccess}},
+                {provide: MatSnackBar, useValue: {open}},
             ],
         });
-        // The module would provide the real NotificationService again
-        TestBed.overrideComponent(ShareDialogComponent, {remove: {imports: [NotificationModule]}});
         fixture = render(ShareDialogComponent);
     });
 
@@ -42,14 +35,14 @@ describe('ShareDialogComponent', () => {
         expect(find<HTMLInputElement>(fixture, 'input[name="link"]').value).toBe(link);
     });
 
-    it('closes without a result', () => {
+    it('closes', () => {
         clickButton(fixture, 'close');
-        expect(close).toHaveBeenCalledWith();
+        expect(close).toHaveBeenCalled();
     });
 
     it('copies the link to the clipboard', () => {
         clickButton(fixture, 'content_copy');
         expect(copy).toHaveBeenCalledWith(link);
-        expect(showSuccess).toHaveBeenCalledWith('Link copied to clipboard');
+        expect(open).toHaveBeenCalledWith('Link copied to clipboard', undefined, {duration: 5000});
     });
 });

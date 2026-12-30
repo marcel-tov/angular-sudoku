@@ -1,53 +1,14 @@
 <div class="grid">
-  @if (showTopNavigation()) {
-    <grid-top-navigation
-      [lockValues]="lockValues()"
-      [time]="formattedTime()"
-      (share)="onShareGrid()"
-      (create)="onCreateGrid()"
-      (clearAll)="clearAllValues()"
-      (lockValuesChange)="onChangeLockValues()"
-    ></grid-top-navigation>
-  }
-
-  <!-- grid -->
-  <div class="grid__grid-wrapper">
-    <div class="grid__grid-list">
-      @for (row of grid(); track $index; let rowIndex = $index) {
-        @for (value of row; track $index; let colIndex = $index) {
-          <div
-            class="grid__value-wrapper"
-            [class.grid__value-wrapper--group-top]="isGroupTop(rowIndex)"
-            [class.grid__value-wrapper--group-end]="isGroupEnd(colIndex)"
-            [class.grid__value-wrapper--grid-bottom]="isGridBottom(rowIndex)"
-            [class.grid__value-wrapper--grid-end]="isGridEnd(colIndex)"
-            (click)="toogleSelectedValue(rowIndex, colIndex)"
-          >
-            <grid-value
-              [value]="value"
-              [nomineeValues]="gridNomineeValues()[rowIndex][colIndex]"
-              [isSelected]="isValueSelected(rowIndex, colIndex)"
-              [isPeer]="isValuePeer(rowIndex, colIndex)"
-              [isReadOnly]="isValueReadOnly(rowIndex, colIndex)"
-              [hasError]="isHelpEnabled() && isValueErroneous(rowIndex, colIndex, value)"
-              [hasSuccess]="isHelpEnabled() && !isValueErroneous(rowIndex, colIndex, value)"
-              [showNominees]="isValueSelected(rowIndex, colIndex) && showNominees()"
-            ></grid-value>
-          </div>
-        }
-      }
+  @for (cell of cells(); track $index) {
+    <div
+      class="grid__value-wrapper"
+      [class.grid__value-wrapper--group-top]="$index % 27 < 9"
+      [class.grid__value-wrapper--group-end]="$index % 3 === 0"
+      [class.grid__value-wrapper--grid-bottom]="$index >= 72"
+      [class.grid__value-wrapper--grid-end]="$index % 9 === 8"
+      (click)="selectCell.emit($index)"
+    >
+      <grid-value [cell]="cell"></grid-value>
     </div>
-  </div>
-
-  @if (showFooterNavigation()) {
-    <grid-footer-navigation
-      [hasSelectedValue]="hasSelectedValue()"
-      [showNominees]="showNominees()"
-      [isHelpEnabled]="isHelpEnabled()"
-      (deleteValue)="deleteSelectedValue()"
-      (nomineeToggle)="toggleNominees()"
-      (helpChange)="isHelpEnabled.set($event)"
-      (selectValue)="onSelectValue($event)"
-    ></grid-footer-navigation>
   }
 </div>

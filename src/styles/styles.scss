@@ -59,12 +59,3 @@ html {
 
 html, body { height: 100%; }
 body { color: var(--font-color); background-color: var(--background-color); margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
-
-.notification-wrapper {
-  &--error {
-    background-color: var(--error-color);
-  }
-  &--success {
-    background-color: var(--success-color);
-  }
-}

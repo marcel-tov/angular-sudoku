@@ -1,9 +1,27 @@
 <div class="home">
-  <grid
-    class="home__grid"
-    [originalGrid]="sudokuGrid()"
-    (create)="openCreationDialog()"
-    (share)="openShareDialog($event)"
-    (finish)="openFinishDialog($event)"
-  ></grid>
+  <div class="home__game">
+    <grid-top-navigation
+      [lockValues]="game.isLocked()"
+      [time]="time()"
+      (share)="openShareDialog()"
+      (create)="openCreationDialog()"
+      (clearAll)="game.clear()"
+      (lockValuesChange)="game.toggleLock()"
+    ></grid-top-navigation>
+
+    <sudoku-grid
+      [cells]="game.cells()"
+      (selectCell)="game.select($event)"
+    ></sudoku-grid>
+
+    <grid-footer-navigation
+      [hasSelectedValue]="game.hasSelection()"
+      [showNominees]="game.isNotesMode()"
+      [isHelpEnabled]="game.isHelpEnabled()"
+      (deleteValue)="enter(null)"
+      (nomineeToggle)="game.toggleNotesMode()"
+      (helpChange)="game.setHelp($event)"
+      (selectValue)="enter($event)"
+    ></grid-footer-navigation>
+  </div>
 </div>

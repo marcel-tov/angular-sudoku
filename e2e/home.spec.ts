@@ -208,6 +208,15 @@ test.describe('dialogs', () => {
         await expect(page.locator('.grid-value__value')).toHaveCount(30);
     });
 
+    test('shares a puzzle the player has entered', async () => {
+        await sudoku.button('Make locked fields editable').click();
+        await sudoku.selectCell(0);
+        await sudoku.enterValue(7);
+        await sudoku.button('Make locked fields editable').click();
+        await sudoku.button('Share sudoku by url').click();
+        await expect(sudoku.dialog.getByRole('textbox')).toHaveValue(new RegExp(`/7${'\\.'.repeat(80)}$`));
+    });
+
     test('confirms that the link was copied', async ({page}) => {
         await sudoku.button('Share sudoku by url').click();
         await sudoku.button('Copy link').click();

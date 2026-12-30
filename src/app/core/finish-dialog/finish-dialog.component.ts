@@ -1,32 +1,27 @@
-import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {MatDialogRef, MAT_DIALOG_DATA, MatDialogModule} from '@angular/material/dialog';
-import {MatIconModule} from '@angular/material/icon';
-import {MatButtonModule} from '@angular/material/button';
+import {Component, inject} from '@angular/core';
+import {MatButton} from '@angular/material/button';
+import {MAT_DIALOG_DATA, MatDialogModule} from '@angular/material/dialog';
+import {MatIcon} from '@angular/material/icon';
+import {formatTime} from '../game/format-time';
+
+export interface IFinishDialogData {
+    isSolved: boolean;
+    /** Elapsed time in seconds. */
+    time: number;
+}
 
 @Component({
     selector: 'finish-dialog',
     templateUrl: './finish-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [
-        MatDialogModule,
-        MatIconModule,
-        MatButtonModule,
-    ],
+    imports: [MatDialogModule, MatIcon, MatButton],
 })
-class FinishDialogComponent {
-    protected readonly data: IFinishDialogData = inject<IFinishDialogData>(MAT_DIALOG_DATA);
-    private readonly dialogRef: MatDialogRef<FinishDialogComponent> = inject(MatDialogRef<FinishDialogComponent>);
+export class FinishDialogComponent {
+    protected readonly isSolved: boolean;
+    protected readonly time: string;
 
-    public close(): void {
-        this.dialogRef.close();
+    constructor() {
+        const {isSolved, time} = inject<IFinishDialogData>(MAT_DIALOG_DATA);
+        this.isSolved = isSolved;
+        this.time = formatTime(time);
     }
 }
-
-interface IFinishDialogData {
-    title: string;
-    description: string;
-    icon: string;
-}
-
-export {FinishDialogComponent, IFinishDialogData};

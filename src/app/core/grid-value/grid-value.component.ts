@@ -1,25 +1,14 @@
-import {ChangeDetectionStrategy, Component, InputSignal, input} from '@angular/core';
-import {NgClass} from '@angular/common';
-import {SudokuRow, SudokuValue} from '../grid-helper/types';
-import {getEmptyRow} from '../grid-helper/empty-row';
+import {Component, input} from '@angular/core';
+import {ICell} from '../game/game-store';
+import {DIGITS} from '../sudoku/grid';
 
 @Component({
     selector: 'grid-value',
     templateUrl: './grid-value.component.html',
-    styleUrls: ['./grid-value.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [
-        NgClass,
-    ],
+    styleUrl: './grid-value.component.scss',
 })
 export class GridValueComponent {
-    public readonly value: InputSignal<SudokuValue> = input<SudokuValue>(null);
-    public readonly nomineeValues: InputSignal<SudokuRow> = input<SudokuRow>(getEmptyRow());
-    public readonly isSelected: InputSignal<boolean> = input(false);
-    public readonly isPeer: InputSignal<boolean> = input(false);
-    public readonly isReadOnly: InputSignal<boolean> = input(false);
-    public readonly hasError: InputSignal<boolean> = input(false);
-    public readonly hasSuccess: InputSignal<boolean> = input(false);
-    public readonly showNominees: InputSignal<boolean> = input(false);
+    public readonly cell = input.required<ICell>();
+
+    protected readonly digits = DIGITS;
 }

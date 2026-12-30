@@ -1,37 +1,25 @@
-import {type ComponentFixture, TestBed} from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {type Mock} from 'vitest';
 import {clickButton, render, textOf} from '../../../testing/component';
-import {FinishDialogComponent, IFinishDialogData} from './finish-dialog.component';
+import {FinishDialogComponent} from './finish-dialog.component';
 
 describe('FinishDialogComponent', () => {
-    const data: IFinishDialogData = {
-        title: 'test-title',
-        description: 'test-description',
-        icon: 'test-icon',
-    };
-    let fixture: ComponentFixture<FinishDialogComponent>;
-    let close: Mock;
-
-    beforeEach(() => {
-        close = vi.fn();
+    it.each([
+        {isSolved: true, title: 'Skrrr skrrr', text: 'You solved the puzzle in 01:01:01', icon: 'sentiment_very_satisfied'},
+        {isSolved: false, title: 'Dang', text: 'You did not solve the puzzle in 01:01:01', icon: 'sentiment_dissatisfied'},
+    ])('shows the result (solved: $isSolved) and closes', ({isSolved, title, text, icon}) => {
+        const close = vi.fn();
         TestBed.configureTestingModule({
             providers: [
                 {provide: MatDialogRef, useValue: {close}},
-                {provide: MAT_DIALOG_DATA, useValue: data},
+                {provide: MAT_DIALOG_DATA, useValue: {isSolved, time: 3661}},
             ],
         });
-        fixture = render(FinishDialogComponent);
-    });
-
-    it('shows the dialog data', () => {
-        expect(textOf(fixture, 'h1')).toBe('test-title');
-        expect(textOf(fixture, 'mat-icon')).toBe('test-icon');
-        expect(textOf(fixture, 'p')).toBe('test-description');
-    });
-
-    it('closes without a result on OK', () => {
+        const fixture = render(FinishDialogComponent);
+        expect(textOf(fixture, 'h1')).toBe(title);
+        expect(textOf(fixture, 'p')).toBe(text);
+        expect(textOf(fixture, 'mat-icon')).toBe(icon);
         clickButton(fixture, 'OK');
-        expect(close).toHaveBeenCalledWith();
+        expect(close).toHaveBeenCalled();
     });
 });

@@ -1,10 +1,10 @@
-@for (nomineeValue of nomineeValues; track nomineeValue) {
+@for (digit of digits; track digit) {
   <button
     class="nominee-value"
     mat-icon-button
     color="primary"
     type="button"
-    (click)="selectValue(nomineeValue)"
-    [attr.aria-label]="'Select nominee value ' + nomineeValue"
-  >{{nomineeValue}}</button>
+    (click)="selectValue.emit(digit)"
+    [attr.aria-label]="'Select nominee value ' + digit"
+  >{{ digit }}</button>
 }

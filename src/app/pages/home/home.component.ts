@@ -1,116 +1,77 @@
 import {
-    ChangeDetectionStrategy,
-    Component,
-    OnInit,
-    WritableSignal,
-    inject,
-    signal,
+    Component, computed, effect, inject, input, untracked,
 } from '@angular/core';
-import {MatDialog, MatDialogModule} from '@angular/material/dialog';
-import {ActivatedRoute} from '@angular/router';
-import {Difficulty, getSudoku} from '../../core/sudoku-generator/sudoku-generator';
+import {MatDialog} from '@angular/material/dialog';
 import {CreationDialogComponent} from '../../core/creation-dialog/creation-dialog.component';
-import {IFinishDialogData, FinishDialogComponent} from '../../core/finish-dialog/finish-dialog.component';
-import {
-    IOnFinishGridEvent,
-    GridComponent,
-    timerFormatter,
-} from '../../core/grid/grid.component';
+import {FinishDialogComponent, IFinishDialogData} from '../../core/finish-dialog/finish-dialog.component';
+import {formatTime} from '../../core/game/format-time';
+import {GameStore} from '../../core/game/game-store';
+import {GridFooterNavigationComponent} from '../../core/grid-footer-navigation/grid-footer-navigation.component';
+import {GridTopNavigationComponent} from '../../core/grid-top-navigation/grid-top-navigation.component';
+import {GridComponent} from '../../core/grid/grid.component';
 import {IShareDialogData, ShareDialogComponent} from '../../core/share-dialog/share-dialog.component';
-import {ClipboardModule} from '@angular/cdk/clipboard';
-import {SudokuGrid, SudokuRow, SudokuValue} from '../../core/grid-helper/types';
+import {Difficulty, generateSudoku} from '../../core/sudoku/generator';
+import {DIGITS, SudokuValue, parseGrid} from '../../core/sudoku/grid';
 
 @Component({
     selector: 'home',
     templateUrl: './home.component.html',
-    styleUrls: ['./home.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [
-        GridComponent,
-        ClipboardModule,
-        MatDialogModule,
-    ],
+    styleUrl: './home.scss',
+    imports: [GridComponent, GridTopNavigationComponent, GridFooterNavigationComponent],
+    providers: [GameStore],
+    host: {'(window:keydown)': 'onKeydown($event)'},
 })
-class HomeComponent implements OnInit {
-    protected readonly sudokuGrid: WritableSignal<SudokuGrid> = signal<SudokuGrid>(getSudoku('Medium'));
+export class HomeComponent {
+    /** Puzzle of a share link, provided by the router. */
+    public readonly grid = input<string>();
 
-    private readonly lengthOfGridParameter: number = 81;
-    private readonly route: ActivatedRoute = inject(ActivatedRoute);
-    private readonly dialog: MatDialog = inject(MatDialog);
+    protected readonly game = inject(GameStore);
+    protected readonly time = computed(() => formatTime(this.game.time()));
 
-    public ngOnInit(): void {
-        // Load sudoku by share link
-        const gridString: string | null = this.route.snapshot.paramMap.get('grid');
-        if (gridString !== null && gridString.length === this.lengthOfGridParameter) {
-            this.sudokuGrid.set(urlParamToGrid(gridString));
+    private readonly dialog = inject(MatDialog);
+
+    constructor() {
+        effect(() => {
+            const puzzle = parseGrid(this.grid() ?? '') ?? generateSudoku('Medium');
+            untracked(() => this.game.start(puzzle));
+        });
+    }
+
+    protected enter(value: SudokuValue): void {
+        this.game.enter(value);
+        if (this.game.isFull() && !this.game.isNotesMode()) {
+            this.dialog.open<FinishDialogComponent, IFinishDialogData>(
+                FinishDialogComponent,
+                {data: {isSolved: this.game.isSolved(), time: this.game.time()}},
+            );
         }
     }
 
-    public openShareDialog(grid: SudokuGrid): void {
-        this.dialog
-            .open<ShareDialogComponent, IShareDialogData>(
-                ShareDialogComponent,
-                {data: {grid}},
-            )
-            .afterClosed()
-            .subscribe();
+    protected openShareDialog(): void {
+        this.dialog.open<ShareDialogComponent, IShareDialogData>(ShareDialogComponent, {data: {grid: this.game.puzzle()}});
     }
 
-    public openCreationDialog(): void {
-        this.dialog
-            .open<CreationDialogComponent>(
-                CreationDialogComponent,
-                {data: {}},
-            )
+    protected openCreationDialog(): void {
+        this.dialog.open<CreationDialogComponent, void, Difficulty>(CreationDialogComponent)
             .afterClosed()
-            .subscribe((difficulty: Difficulty | undefined) => {
-                this.createRandomSudoku(difficulty);
+            .subscribe(difficulty => {
+                if (difficulty) {
+                    this.game.start(generateSudoku(difficulty));
+                }
             });
     }
 
-    public openFinishDialog(event: IOnFinishGridEvent): void {
-        const time: string = timerFormatter(event.time);
-        const description: string = event.isGridValid
-            ? `You solved the puzzle in ${time}`
-            : `You did not solve the puzzle in ${time}`;
-
-        this.dialog
-            .open<FinishDialogComponent, IFinishDialogData>(
-                FinishDialogComponent,
-                {
-                    data: {
-                        title: event.isGridValid ? 'Skrrr skrrr' : 'Dang',
-                        description,
-                        icon: event.isGridValid ? 'sentiment_very_satisfied' : 'sentiment_dissatisfied',
-                    },
-                },
-            )
-            .afterClosed()
-            .subscribe();
-    }
-
-    public createRandomSudoku(difficulty: Difficulty | undefined): void {
-        if (!difficulty) {
+    protected onKeydown(event: KeyboardEvent): void {
+        // Leave browser shortcuts (e.g. Ctrl+1) and input inside dialogs alone
+        if (event.ctrlKey || event.metaKey || event.altKey || this.dialog.openDialogs.length > 0) {
             return;
         }
-        this.sudokuGrid.set(getSudoku(difficulty));
+
+        const digit = DIGITS.find(value => String(value) === event.key);
+        if (digit) {
+            this.enter(digit);
+        } else if (event.key === 'Backspace' || event.key === 'Delete') {
+            this.enter(null);
+        }
     }
 }
-
-function urlParamToGrid(gridString: string): SudokuGrid {
-    const rows: Array<SudokuRow> = (gridString.match(/.{1,9}/g) ?? [])
-        .map((value: string): SudokuRow =>
-            value
-                .split('')
-                .map((item: string): SudokuValue => {
-                    const n: number = Number(item);
-
-                    return (n >= 1 && n <= 9) ? (n as SudokuValue) : null;
-                }) as unknown as SudokuRow,
-        );
-
-    return rows as unknown as SudokuGrid;
-}
-
-export {HomeComponent};

@@ -1,10 +1,8 @@
-<h1 mat-dialog-title>{{data.title}}</h1>
+<h1 mat-dialog-title>{{ isSolved ? 'Skrrr skrrr' : 'Dang' }}</h1>
 <div mat-dialog-content>
-  <div>
-    <p>{{data.description}}</p>
-    <mat-icon>{{data.icon}}</mat-icon>
-  </div>
+  <p>You {{ isSolved ? 'solved' : 'did not solve' }} the puzzle in {{ time }}</p>
+  <mat-icon>{{ isSolved ? 'sentiment_very_satisfied' : 'sentiment_dissatisfied' }}</mat-icon>
 </div>
 <div mat-dialog-actions align="end">
-  <button mat-raised-button color="primary" type="button" (click)="close()">OK</button>
+  <button mat-raised-button color="primary" type="button" mat-dialog-close>OK</button>
 </div>

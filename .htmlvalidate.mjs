@@ -11,8 +11,6 @@ export default defineConfig({
         // Angular bindings are case-sensitive, e.g. [isSelected]
         'attr-case': 'off',
         'doctype-style': ['error', {style: 'lowercase'}],
-        // <grid> is the selector of GridComponent
-        'element-name': ['error', {whitelist: ['grid']}],
         // `align` on mat-dialog-actions is an input of Angular Material, not the HTML attribute
         'no-deprecated-attr': 'off',
     },

@@ -1,35 +1,14 @@
-import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {MatDialogRef, MatDialogModule} from '@angular/material/dialog';
-import {Difficulty} from '../sudoku-generator/sudoku-generator';
-import {MatButtonModule} from '@angular/material/button';
+import {Component} from '@angular/core';
+import {MatButton} from '@angular/material/button';
+import {MatDialogModule} from '@angular/material/dialog';
+import {Difficulty} from '../sudoku/generator';
 
+/** Closes with the selected difficulty or without a result. */
 @Component({
     selector: 'creation-dialog',
     templateUrl: './creation-dialog.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [
-        MatDialogModule,
-        MatButtonModule,
-    ],
+    imports: [MatDialogModule, MatButton],
 })
-class CreationDialogComponent {
-    public readonly difficulties: Array<Difficulty> = [
-        'VeryEasy',
-        'Easy',
-        'Medium',
-        'Hard',
-    ];
-
-    private readonly dialogRef: MatDialogRef<CreationDialogComponent> = inject(MatDialogRef<CreationDialogComponent>);
-
-    public close(): void {
-        this.dialogRef.close();
-    }
-
-    public onSelectDifficulty(difficulty: Difficulty): void {
-        this.dialogRef.close(difficulty);
-    }
+export class CreationDialogComponent {
+    protected readonly difficulties: ReadonlyArray<Difficulty> = ['VeryEasy', 'Easy', 'Medium', 'Hard'];
 }
-
-export {CreationDialogComponent};

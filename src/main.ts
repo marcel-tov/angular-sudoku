@@ -1,6 +1,7 @@
-import {platformBrowser} from '@angular/platform-browser';
+import {bootstrapApplication} from '@angular/platform-browser';
+import {provideRouter, withComponentInputBinding} from '@angular/router';
+import {AppComponent} from './app/app.component';
+import {routes} from './app/app.routes';
 
-import {AppModule} from './app/app.module';
-
-platformBrowser().bootstrapModule(AppModule)
-    .catch((err: Error) => console.error(err));
+bootstrapApplication(AppComponent, {providers: [provideRouter(routes, withComponentInputBinding())]})
+    .catch(error => console.error(error));

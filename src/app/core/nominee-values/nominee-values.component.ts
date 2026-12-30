@@ -1,22 +1,15 @@
-import {ChangeDetectionStrategy, Component, OutputEmitterRef, output} from '@angular/core';
-import {MatButtonModule} from '@angular/material/button';
-import {SudokuRow, SudokuValue} from '../grid-helper/types';
+import {Component, output} from '@angular/core';
+import {MatIconButton} from '@angular/material/button';
+import {DIGITS, Digit} from '../sudoku/grid';
 
 @Component({
     selector: 'nominee-values',
     templateUrl: './nominee-values.component.html',
-    styleUrls: ['./nominee-values.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [
-        MatButtonModule,
-    ],
+    styleUrl: './nominee-values.component.scss',
+    imports: [MatIconButton],
 })
 export class NomineeValuesComponent {
-    public readonly onSelectValue: OutputEmitterRef<SudokuValue> = output<SudokuValue>();
-    protected readonly nomineeValues: SudokuRow = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    public readonly selectValue = output<Digit>();
 
-    protected selectValue(value: SudokuValue): void {
-        this.onSelectValue.emit(value);
-    }
+    protected readonly digits = DIGITS;
 }
