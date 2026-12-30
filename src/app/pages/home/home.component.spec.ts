@@ -1,11 +1,9 @@
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatDialog} from '@angular/material/dialog';
-import {Router} from '@angular/router';
+import {MatSnackBar} from '@angular/material/snack-bar';
 import {of} from 'rxjs';
 import {type Mock} from 'vitest';
-import {
-    clickButton, find, query, render, setInputs, textOf,
-} from '../../../testing/component';
+import {clickButton, find, query, render, textOf} from '../../../testing/component';
 import {CreationDialogComponent} from '../../core/creation-dialog/creation-dialog.component';
 import {FinishDialogComponent} from '../../core/finish-dialog/finish-dialog.component';
 import {ShareDialogComponent} from '../../core/share-dialog/share-dialog.component';
@@ -21,10 +19,11 @@ describe('HomeComponent', () => {
     let fixture: ComponentFixture<HomeComponent>;
     let open: Mock;
     let openDialogs: Array<unknown>;
-    let navigateByUrl: Mock;
+    let openSnackBar: Mock;
 
-    const create = (grid?: string): void => {
-        fixture = render(HomeComponent, {grid});
+    const create = (hash: string = ''): void => {
+        history.replaceState(null, '', `/#${hash}`);
+        fixture = render(HomeComponent);
     };
     const cellAt = (index: number): HTMLElement =>
         (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.cell')[index];
@@ -42,12 +41,12 @@ describe('HomeComponent', () => {
     beforeEach(() => {
         open = vi.fn().mockReturnValue({afterClosed: () => of(undefined)});
         openDialogs = [];
-        navigateByUrl = vi.fn();
+        openSnackBar = vi.fn();
         localStorage.clear();
         TestBed.configureTestingModule({
             providers: [
                 {provide: MatDialog, useValue: {open, openDialogs}},
-                {provide: Router, useValue: {navigateByUrl}},
+                {provide: MatSnackBar, useValue: {open: openSnackBar}},
             ],
         });
     });
@@ -56,11 +55,20 @@ describe('HomeComponent', () => {
         it('starts with the puzzle of the url and follows its changes', () => {
             create(PUZZLE);
             expect(countValues()).toBe(30);
-            setInputs(fixture, {grid: ALMOST_SOLVED});
+            history.replaceState(null, '', `/#${ALMOST_SOLVED}`);
+            window.dispatchEvent(new Event('hashchange'));
+            fixture.detectChanges();
             expect(countValues()).toBe(80);
         });
 
-        it('starts with a random puzzle without a url parameter', () => {
+        it('informs about an invalid link and starts a random puzzle', () => {
+            create('123');
+            expect(openSnackBar).toHaveBeenCalledWith('This link does not contain a valid sudoku', undefined, {duration: 5000});
+            expect(location.hash).toBe('');
+            expect(countValues()).toBeGreaterThanOrEqual(22);
+        });
+
+        it('starts with a random puzzle without a link', () => {
             create();
             expect(countValues()).toBeGreaterThanOrEqual(22);
             expect(countValues()).toBeLessThan(81);
@@ -150,7 +158,7 @@ describe('HomeComponent', () => {
         press('7');
         clickButton(fixture, 'Play this puzzle');
         expect(cellAt(0).classList).toContain('cell--readonly');
-        expect(navigateByUrl).toHaveBeenCalledWith('/');
+        expect(location.hash).toBe('');
     });
 
     it('continues the saved game', () => {

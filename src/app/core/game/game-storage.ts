@@ -11,7 +11,7 @@ export interface ISavedGame {
     time: number;
 }
 
-export const GAME_STORAGE_KEY = 'game';
+export const GAME_STORAGE_KEY = 'sudoku.game';
 
 /** Remembers the game in this browser. Without storage (e.g. private mode) the game just isn't saved. */
 export function saveGame({puzzle, values, ...rest}: ISavedGame): void {

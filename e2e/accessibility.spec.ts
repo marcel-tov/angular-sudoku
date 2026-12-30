@@ -64,13 +64,6 @@ const SCENES: Array<IScene> = [
             await expect(sudoku.dialog).toBeVisible();
         },
     },
-    {
-        name: '404 page',
-        open: async (sudoku: SudokuPage): Promise<void> => {
-            await sudoku.page.goto('/foo/bar');
-            await expect(sudoku.cells).toHaveCount(81);
-        },
-    },
 ];
 
 async function violatedRules(page: Page): Promise<Array<string>> {

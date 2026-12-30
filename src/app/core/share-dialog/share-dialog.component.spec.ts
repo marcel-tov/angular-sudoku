@@ -9,7 +9,7 @@ import {ShareDialogComponent} from './share-dialog.component';
 
 describe('ShareDialogComponent', () => {
     const puzzle = `123456789${'.'.repeat(72)}`;
-    const link = `${window.location.origin}/${puzzle}`;
+    const link = `${window.location.origin}/#${puzzle}`;
     let fixture: ComponentFixture<ShareDialogComponent>;
     let close: Mock;
     let copy: Mock;
