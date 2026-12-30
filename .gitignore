@@ -52,6 +52,9 @@ testem.log
 .eslintcache
 .stylelintcache
 
+# Files delivered by the Claude app
+/Claude outputs/
+
 # System Files
 .DS_Store
 Thumbs.db

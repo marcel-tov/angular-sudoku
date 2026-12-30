@@ -7,7 +7,7 @@ import {ISavedGame, Notes, loadGame, saveGame} from './game-storage';
 
 /** Everything the grid needs to know to display a cell. */
 export interface ICell {
-    value: number | null;
+    value: SudokuValue;
     notes: ReadonlyArray<Digit>;
     isSelected: boolean;
     /** Whether digits are entered into this cell as notes. */

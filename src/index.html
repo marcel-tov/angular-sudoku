@@ -3,16 +3,15 @@
 <head>
   <meta charset="utf-8">
   <title>Sudoku</title>
-  <base href="/">
 
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <script>
     // Apply the dark theme before Angular boots to avoid a flash of the light theme.
-    // Must stay in sync with ThemeService (storage key 'theme', class 'dark-theme').
+    // Must stay in sync with ThemeService (storage key 'sudoku.theme', class 'dark-theme').
     (function () {
       var theme = null;
-      try { theme = localStorage.getItem('theme'); } catch (e) {}
+      try { theme = localStorage.getItem('sudoku.theme'); } catch (e) {}
       if (theme === 'dark' || (theme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark-theme');
       }

@@ -18,6 +18,14 @@ test.describe('grid', () => {
         await expect(sudoku.cellValue(1)).toHaveText('3');
         await expect(sudoku.cellValue(2)).toHaveCount(0);
     });
+
+    test('informs about an invalid link and starts a random game', async ({page}) => {
+        const sudoku: SudokuPage = new SudokuPage(page);
+        await sudoku.open('123');
+        await expect(page.getByText('This link does not contain a valid sudoku')).toBeVisible();
+        await expect(page).toHaveURL('/');
+        await expect(page.locator('.cell__value').first()).toBeVisible();
+    });
 });
 
 test.describe('cell interaction', () => {
@@ -260,7 +268,7 @@ test.describe('dialogs', () => {
         await sudoku.enterValue(7);
         await sudoku.button('Play this puzzle').click();
         await sudoku.button('Share puzzle').click();
-        await expect(sudoku.dialog.getByRole('textbox')).toHaveValue(new RegExp(`/7${'\\.'.repeat(80)}$`));
+        await expect(sudoku.dialog.getByRole('textbox')).toHaveValue(new RegExp(`/#7${'\\.'.repeat(80)}$`));
     });
 
     test('confirms that the link was copied', async ({page}) => {

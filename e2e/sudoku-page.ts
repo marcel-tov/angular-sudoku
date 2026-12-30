@@ -37,7 +37,7 @@ export class SudokuPage {
     }
 
     public async open(puzzle: string = ''): Promise<void> {
-        await this.page.goto(`/${puzzle}`);
+        await this.page.goto(puzzle ? `/#${puzzle}` : '/');
     }
 
     public cellValue(index: number): Locator {

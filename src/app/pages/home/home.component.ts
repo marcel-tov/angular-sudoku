@@ -1,8 +1,6 @@
-import {
-    Component, computed, effect, inject, input, untracked, viewChild,
-} from '@angular/core';
+import {Component, computed, inject, viewChild} from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
-import {Router} from '@angular/router';
+import {MatSnackBar} from '@angular/material/snack-bar';
 import {CreationDialogComponent} from '../../core/creation-dialog/creation-dialog.component';
 import {FinishDialogComponent, IFinishDialogData} from '../../core/finish-dialog/finish-dialog.component';
 import {formatTime} from '../../core/game/format-time';
@@ -22,33 +20,40 @@ const ARROW_KEYS: Partial<Record<string, Direction>> = {
 };
 
 @Component({
-    selector: 'home',
+    selector: 'app-home',
     templateUrl: './home.component.html',
     styleUrl: './home.scss',
     imports: [GridComponent, GridTopNavigationComponent, GridFooterNavigationComponent],
     providers: [GameStore],
-    host: {'(window:keydown)': 'onKeydown($event)'},
+    host: {
+        '(window:keydown)': 'onKeydown($event)',
+        '(window:hashchange)': 'loadGame()',
+    },
 })
 export class HomeComponent {
-    /** Puzzle of a share link, provided by the router. */
-    public readonly grid = input<string>();
-
     protected readonly game = inject(GameStore);
     protected readonly time = computed(() => formatTime(this.game.time()));
 
     private readonly dialog = inject(MatDialog);
-    private readonly router = inject(Router);
+    private readonly snackBar = inject(MatSnackBar);
     private readonly gridComponent = viewChild.required(GridComponent);
 
     constructor() {
-        effect(() => {
-            const puzzle = parseGrid(this.grid() ?? '');
-            untracked(() => {
-                if (!this.game.resume(puzzle)) {
-                    this.game.start(puzzle ?? generateSudoku('Medium'));
-                }
-            });
-        });
+        this.loadGame();
+    }
+
+    /** Opens the puzzle of a share link (see ShareDialogComponent), the saved game or a new one. */
+    protected loadGame(): void {
+        const sharedPuzzle = location.hash.slice(1);
+        const puzzle = parseGrid(sharedPuzzle);
+        if (sharedPuzzle && !puzzle) {
+            this.snackBar.open('This link does not contain a valid sudoku', undefined, {duration: 5000});
+            this.removePuzzleFromUrl();
+        }
+
+        if (!this.game.resume(puzzle)) {
+            this.game.start(puzzle ?? generateSudoku('Medium'));
+        }
     }
 
     protected enter(value: SudokuValue): void {
@@ -63,8 +68,7 @@ export class HomeComponent {
 
     protected startGame(puzzle: SudokuGrid): void {
         this.game.start(puzzle);
-        // The url may still contain the puzzle of a share link. The home page continues the game just started.
-        void this.router.navigateByUrl('/');
+        this.removePuzzleFromUrl();
     }
 
     protected openShareDialog(): void {
@@ -106,5 +110,10 @@ export class HomeComponent {
             event.preventDefault();
             this.gridComponent().focusCell(this.game.moveSelection(direction));
         }
+    }
+
+    /** Otherwise a reload would open the puzzle of the share link instead of the current game. */
+    private removePuzzleFromUrl(): void {
+        history.replaceState(null, '', location.pathname + location.search);
     }
 }

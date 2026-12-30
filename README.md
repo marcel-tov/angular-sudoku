@@ -2,6 +2,8 @@
 
 A Sudoku game built with Angular and Angular Material.
 
+**Play:** https://marcel-tov.github.io/angular-sudoku/
+
 ## Tech Stack
 
 - **Angular 22** — framework
@@ -65,7 +67,7 @@ npm run e2e -- --ui                     # interactive test runner
 
 The projects are `chromium`, `firefox`, `mobile-chrome` (Pixel 7) and `mobile-safari` (iPhone 15). Playwright starts the dev server itself, or reuses one that is already running on port 4200.
 
-`e2e/accessibility.spec.ts` checks every page and dialog with axe in light and dark mode.
+`e2e/accessibility.spec.ts` checks the game and every dialog with axe in light and dark mode.
 
 ## Linting & Formatting
 
@@ -95,6 +97,12 @@ Commit types that trigger a release:
 | `feat:` | Minor (e.g. `1.0.0` → `1.1.0`) |
 | `BREAKING CHANGE` in footer | Major (e.g. `1.0.0` → `2.0.0`) |
 
+## Deployment
+
+Every push to `main` is deployed to GitHub Pages after all checks have passed and the release has been created (job `deploy` in `.github/workflows/post-commit.yml`).
+
+The app is a single page without a router. Share links contain the puzzle behind the `#`: 81 characters, row by row, with `.` or `0` for empty cells.
+
 ## Contributing
 
 This project follows [Angular's commit message guidelines](https://github.com/angular/angular/blob/master/CONTRIBUTING.md#commit). Please use conventional commit messages (e.g. `feat:`, `fix:`, `chore:`, `refactor:`, `test:`, `docs:`) so that semantic-release can correctly determine version bumps and generate the changelog.
@@ -108,8 +116,7 @@ src/
 │   │   ├── sudoku/   # rules, solver and generator (plain TypeScript)
 │   │   ├── game/     # GameStore: state of the running game
 │   │   └── …         # components and dialogs
-│   ├── pages/        # routed page components
-│   └── app.routes.ts
+│   └── pages/home/   # the game page
 ├── assets/
 ├── styles/
 └── testing/          # helpers for component tests

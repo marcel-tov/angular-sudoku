@@ -24,7 +24,7 @@ export class ShareDialogComponent {
 
     constructor() {
         const {grid} = inject<IShareDialogData>(MAT_DIALOG_DATA);
-        this.shareLink = new URL(serializeGrid(grid), inject(DOCUMENT).baseURI).href;
+        this.shareLink = new URL(`#${serializeGrid(grid)}`, inject(DOCUMENT).baseURI).href;
     }
 
     protected copyLink(): void {

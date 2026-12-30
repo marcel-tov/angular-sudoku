@@ -4,7 +4,8 @@ import {
 
 type Theme = 'light' | 'dark';
 
-const THEME_STORAGE_KEY: string = 'theme';
+// With prefix, because all GitHub Pages of a user share the same storage
+const THEME_STORAGE_KEY: string = 'sudoku.theme';
 const DARK_THEME_CLASS: string = 'dark-theme';
 
 /**
