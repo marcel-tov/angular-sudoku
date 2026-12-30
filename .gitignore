@@ -42,10 +42,9 @@ speed-measure-plugin.json
 .env
 .env.local
 
-# Cypress auto-generated output (never commit these)
-/cypress/screenshots
-/cypress/videos
-/cypress/downloads
+# Playwright auto-generated output (never commit these)
+/playwright-report
+/test-results
 npm-debug.log
 yarn-error.log
 testem.log

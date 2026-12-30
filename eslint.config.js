@@ -7,7 +7,6 @@ const angularPlugin = require('@angular-eslint/eslint-plugin');
 const angularTemplatePlugin = require('@angular-eslint/eslint-plugin-template');
 const angularTemplateParser = require('@angular-eslint/template-parser');
 const vitestPlugin = require('@vitest/eslint-plugin');
-const cypress = require('eslint-plugin-cypress');
 const globals = require('globals');
 
 // ── Shared rules (apply to all JS and TS files) ───────────────────────────
@@ -180,7 +179,10 @@ module.exports = [
 
     // 1. Global ignores
     {
-        ignores: ['.angular/**', '.idea/**', '.vscode/**', 'dist/**', 'node_modules/**', 'coverage/**'],
+        ignores: [
+            '.angular/**', '.idea/**', '.vscode/**', 'dist/**', 'node_modules/**', 'coverage/**',
+            'playwright-report/**', 'test-results/**',
+        ],
     },
 
     // 2. Angular TypeScript source files
@@ -218,13 +220,7 @@ module.exports = [
         },
     },
 
-    // 4. Cypress e2e files
-    {
-        ...cypress.configs.recommended,
-        files: ['**/*.cy.ts'],
-    },
-
-    // 5. Root TypeScript config files (cypress.config.ts etc., outside src/)
+    // 4. Playwright tests and root TypeScript config files (everything outside src/)
     {
         files: ['**/*.ts'],
         ignores: ['src/**/*.ts'],
@@ -243,10 +239,14 @@ module.exports = [
             ...jsRules,
             ...tsRules,
             ...nodeRules,
+            // A forgotten await silently skips a Playwright assertion
+            '@typescript-eslint/no-floating-promises': 'error',
+            // Playwright infers the types of its fixtures
+            '@typescript-eslint/typedef': 'off',
         },
     },
 
-    // 6. Root JavaScript config files (commitlint.config.js etc.)
+    // 5. Root JavaScript config files (commitlint.config.js etc.)
     {
         files: ['**/*.js'],
         ignores: ['src/**/*.js'],
@@ -261,7 +261,7 @@ module.exports = [
         },
     },
 
-    // 7. Angular HTML templates
+    // 6. Angular HTML templates
     {
         files: ['**/*.html'],
         plugins: {'@angular-eslint/template': angularTemplatePlugin},

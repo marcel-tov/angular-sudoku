@@ -1,35 +1,14 @@
-
-import {INotificationData, NotificationComponent} from './notification.component';
-import {Spectator, createComponentFactory, SpectatorFactory} from '@ngneat/spectator/vitest';
+import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {MAT_SNACK_BAR_DATA} from '@angular/material/snack-bar';
+import {render, textOf} from '../../../testing/component';
+import {INotificationData, NotificationComponent} from './notification.component';
 
 describe('NotificationComponent', () => {
-    const data: INotificationData = {
-        icon: 'test-icon',
-        message: 'test-message',
-    };
-    let spectator: Spectator<NotificationComponent>;
-    const createComponent: SpectatorFactory<NotificationComponent> = createComponentFactory({
-        component: NotificationComponent,
-        detectChanges: false,
-        shallow: true,
-    });
-
-    beforeEach(() => {
-        spectator = createComponent({
-            providers: [
-                {provide: MAT_SNACK_BAR_DATA, useValue: data},
-            ],
-        });
-    });
-
-    it('should create component', () => {
-        expect(spectator.query('div')).toHaveClass('notification');
-    });
-
-    it('should show message', () => {
-        spectator.detectChanges();
-        expect(spectator.query('div > mat-icon')).toContainText('test-icon');
-        expect(spectator.query('div > span')).toContainText('test-message');
+    it('shows icon and message', () => {
+        const data: INotificationData = {icon: 'test-icon', message: 'test-message'};
+        TestBed.configureTestingModule({providers: [{provide: MAT_SNACK_BAR_DATA, useValue: data}]});
+        const fixture: ComponentFixture<NotificationComponent> = render(NotificationComponent);
+        expect(textOf(fixture, '.notification > mat-icon')).toBe('test-icon');
+        expect(textOf(fixture, '.notification > span')).toBe('test-message');
     });
 });

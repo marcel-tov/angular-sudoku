@@ -1,222 +1,98 @@
-
-import {HomeComponent} from './home.component';
-import {Spectator, createComponentFactory, SpectatorFactory, createSpyObject} from '@ngneat/spectator/vitest';
-import {RouterModule} from '@angular/router';
-import {MatDialog, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
+import {type ComponentFixture, TestBed} from '@angular/core/testing';
+import {MatDialog, MatDialogModule} from '@angular/material/dialog';
+import {By} from '@angular/platform-browser';
+import {ActivatedRoute, convertToParamMap} from '@angular/router';
 import {of} from 'rxjs';
-import {ShareDialogComponent} from '../../core/share-dialog/share-dialog.component';
+import {type Mock} from 'vitest';
+import {query, render} from '../../../testing/component';
 import {CreationDialogComponent} from '../../core/creation-dialog/creation-dialog.component';
 import {FinishDialogComponent} from '../../core/finish-dialog/finish-dialog.component';
-import {Difficulty} from '../../core/sudoku-generator/sudoku-generator';
-import {SudokuGrid, SudokuValue} from '../../core/grid-helper/types';
-import {getEmptyRow} from '../../core/grid-helper/empty-row';
-import {type MockInstance} from 'vitest';
-
-interface IMockRoute {
-    snapshot: {paramMap: {has: (key: string) => boolean; get: (key: string) => string | null}};
-}
+import {getEmptyGrid} from '../../core/grid-helper/empty-row';
+import {SudokuGrid, SudokuRow, SudokuValue} from '../../core/grid-helper/types';
+import {GridComponent} from '../../core/grid/grid.component';
+import {ShareDialogComponent} from '../../core/share-dialog/share-dialog.component';
+import {HomeComponent} from './home.component';
 
 describe('HomeComponent', () => {
-    const grid: SudokuGrid = [
-        getEmptyRow(),
-        getEmptyRow(),
-        getEmptyRow(),
-        getEmptyRow(),
-        [null, 4, null, null, 0 as unknown as SudokuValue, null, null, 4, null],
-        getEmptyRow(),
-        getEmptyRow(),
-        getEmptyRow(),
-        getEmptyRow(),
-    ];
-    let spectator: Spectator<HomeComponent>;
-    const createComponent: SpectatorFactory<HomeComponent> = createComponentFactory({
-        component: HomeComponent,
-        imports: [
-            RouterModule.forRoot([]),
-        ],
-        mocks: [
-            MatDialog,
-            MatDialogRef,
-        ],
-        overrideComponents: [
-            [
-                HomeComponent,
+    const grid: SudokuGrid = getEmptyGrid();
+    let open: Mock;
+
+    const create = (gridParam?: string): ComponentFixture<HomeComponent> => {
+        TestBed.configureTestingModule({
+            providers: [
+                {provide: MatDialog, useValue: {open, openDialogs: []}},
                 {
-                    remove: {
-                        imports: [
-                            MatDialogModule,
-                            FinishDialogComponent,
-                            CreationDialogComponent,
-                            ShareDialogComponent,
-                        ],
-                    },
+                    provide: ActivatedRoute,
+                    useValue: {snapshot: {paramMap: convertToParamMap(gridParam === undefined ? {} : {grid: gridParam})}},
                 },
             ],
-        ],
-        detectChanges: false,
-        shallow: true,
-    });
+        });
+        // The module would provide the real MatDialog again
+        TestBed.overrideComponent(HomeComponent, {remove: {imports: [MatDialogModule]}});
+
+        return render(HomeComponent);
+    };
+    const shownGrid = (fixture: ComponentFixture<HomeComponent>): SudokuGrid =>
+        (fixture.debugElement.query(By.directive(GridComponent)).componentInstance as GridComponent).originalGrid();
+    const countGivens = (sudokuGrid: SudokuGrid): number =>
+        sudokuGrid.flatMap((row: SudokuRow) => row.filter((value: SudokuValue) => value !== null)).length;
 
     beforeEach(() => {
-        spectator = createComponent();
-        vi.useFakeTimers();
+        open = vi.fn().mockReturnValue({afterClosed: () => of(undefined)});
     });
 
-    afterEach(() => {
-        vi.useRealTimers();
+    it('contains the grid', () => {
+        expect(query(create(), 'div.home > grid.home__grid')).not.toBeNull();
     });
 
-    it('should create component', () => {
-        expect(spectator.query('div')).toHaveClass('home');
-    });
-
-    it('should contain router-outlet', () => {
-        expect(spectator.query('div.home')).toHaveDescendant('grid.home__grid');
-    });
-
-    it('should open share dialog', () => {
-        const matDialogRef: MatDialogRef<void> = createSpyObject(MatDialogRef, {
-            afterClosed: () => of(void 0),
+    describe('grid from the url', () => {
+        it('loads a grid with 81 characters', () => {
+            const row: SudokuRow = [1, 2, 3, 4, null, null, 7, 8, 9];
+            expect(shownGrid(create('1234.0789'.repeat(9)))).toEqual(Array.from({length: 9}, () => row));
         });
-        spectator.inject(MatDialog).open.mockReturnValue(matDialogRef);
-        spectator.component.openShareDialog(grid);
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
-            ShareDialogComponent,
-            {data: {grid}},
-        );
+
+        it.each(['tooshort', undefined])('starts a random game for %s', (gridParam: string | undefined) => {
+            const givens: number = countGivens(shownGrid(create(gridParam)));
+            expect(givens).toBeGreaterThanOrEqual(22);
+            expect(givens).toBeLessThan(81);
+        });
     });
 
-    it('should open creation dialog', () => {
-        const difficulty: Difficulty = 'Easy';
-        const createRandomSudokuSpy: MockInstance = vi.spyOn(spectator.component, 'createRandomSudoku');
-        const matDialogRef: MatDialogRef<unknown> = createSpyObject(MatDialogRef, {
-            afterClosed: () => of(difficulty),
-        });
-        spectator.inject(MatDialog).open.mockReturnValue(matDialogRef);
-        spectator.component.openCreationDialog();
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
-            CreationDialogComponent,
-            {data: {}},
-        );
-        expect(createRandomSudokuSpy).toHaveBeenCalledWith(difficulty);
+    it('opens the share dialog', () => {
+        create().componentInstance.openShareDialog(grid);
+        expect(open).toHaveBeenCalledWith(ShareDialogComponent, {data: {grid}});
     });
 
-    it('should open finish dialog with solved parameters', (() => {
-        const matDialogRef: MatDialogRef<void> = createSpyObject(MatDialogRef, {
-            afterClosed: () => of(void 0),
-        });
-        spectator.inject(MatDialog).open.mockReturnValue(matDialogRef);
-        spectator.detectChanges();
-        spectator.component.openFinishDialog({
-            grid,
+    it('starts a new game with the difficulty of the creation dialog', () => {
+        const fixture: ComponentFixture<HomeComponent> = create();
+        const gridBefore: SudokuGrid = shownGrid(fixture);
+        open.mockReturnValue({afterClosed: () => of('VeryEasy')});
+        fixture.componentInstance.openCreationDialog();
+        fixture.detectChanges();
+        expect(open).toHaveBeenCalledWith(CreationDialogComponent, {data: {}});
+        expect(shownGrid(fixture)).not.toBe(gridBefore);
+        expect(countGivens(shownGrid(fixture))).toBeGreaterThanOrEqual(46);
+    });
+
+    it('keeps the game when the creation dialog is cancelled', () => {
+        const fixture: ComponentFixture<HomeComponent> = create();
+        const gridBefore: SudokuGrid = shownGrid(fixture);
+        fixture.componentInstance.openCreationDialog();
+        fixture.detectChanges();
+        expect(shownGrid(fixture)).toBe(gridBefore);
+    });
+
+    it.each([
+        {
             isGridValid: true,
-            time: 0,
-        });
-        spectator.detectChanges();
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
-            FinishDialogComponent,
-            {
-                data: {
-                    title: 'Skrrr skrrr',
-                    description: 'You solved the puzzle in 00:00:00',
-                    icon: 'sentiment_very_satisfied',
-                },
-            },
-        );
-    }));
-
-    it('should open finish dialog with unsolved parameters', () => {
-        const matDialogRef: MatDialogRef<void> = createSpyObject(MatDialogRef, {
-            afterClosed: () => of(void 0),
-        });
-        spectator.inject(MatDialog).open.mockReturnValue(matDialogRef);
-        spectator.component.openFinishDialog({
-            grid,
+            data: {title: 'Skrrr skrrr', description: 'You solved the puzzle in 01:01:01', icon: 'sentiment_very_satisfied'},
+        },
+        {
             isGridValid: false,
-            time: 0,
-        });
-        expect(spectator.inject(MatDialog).open).toHaveBeenCalledWith(
-            FinishDialogComponent,
-            {
-                data: {
-                    title: 'Dang',
-                    description: 'You did not solve the puzzle in 00:00:00',
-                    icon: 'sentiment_dissatisfied',
-                },
-            },
-        );
-    });
-
-    describe('ngOnInit with grid param', () => {
-        it('should load grid from 81-character route param', () => {
-            const gridString: string = '123456789'.repeat(9);
-            // Manually call ngOnInit with mocked ActivatedRoute
-            const mockRoute: IMockRoute = {
-                snapshot: {
-                    paramMap: {
-                        has: (key: string) => key === 'grid',
-                        get: (key: string) => key === 'grid' ? gridString : null,
-                    },
-                },
-            };
-            (spectator.component as any).route = mockRoute;
-            spectator.component.ngOnInit();
-            const sudokuGrid: SudokuGrid = (spectator.component as any).sudokuGrid();
-            expect(sudokuGrid).toHaveLength(9);
-            expect(sudokuGrid[0]).toHaveLength(9);
-        });
-
-        it('should not load grid when param length is not 81', () => {
-            const mockRoute: IMockRoute = {
-                snapshot: {
-                    paramMap: {
-                        has: (key: string) => key === 'grid',
-                        get: (key: string) => key === 'grid' ? 'tooshort' : null,
-                    },
-                },
-            };
-            const gridBefore: SudokuGrid = (spectator.component as any).sudokuGrid();
-            (spectator.component as any).route = mockRoute;
-            spectator.component.ngOnInit();
-            const sudokuGrid: SudokuGrid = (spectator.component as any).sudokuGrid();
-            // Grid should not have changed from invalid param length
-            expect(sudokuGrid).toEqual(gridBefore);
-        });
-
-        it('should not load grid when param is not present', () => {
-            const mockRoute: IMockRoute = {
-                snapshot: {
-                    paramMap: {
-                        has: (_key: string) => false,
-                        get: (_key: string) => null,
-                    },
-                },
-            };
-            const gridBefore: SudokuGrid = (spectator.component as any).sudokuGrid();
-            (spectator.component as any).route = mockRoute;
-            spectator.component.ngOnInit();
-            const sudokuGrid: SudokuGrid = (spectator.component as any).sudokuGrid();
-            // Grid should not have changed
-            expect(sudokuGrid).toEqual(gridBefore);
-        });
-    });
-
-    describe('createRandomSudoku', () => {
-        it('should not update grid when difficulty is undefined', () => {
-            spectator.detectChanges();
-            const gridBefore: SudokuGrid = (spectator.component as any).sudokuGrid();
-            spectator.component.createRandomSudoku(undefined);
-            const gridAfter: SudokuGrid = (spectator.component as any).sudokuGrid();
-            expect(gridAfter).toBe(gridBefore);
-        });
-
-        it('should update grid when valid difficulty is provided', () => {
-            spectator.detectChanges();
-            const difficulty: Difficulty = 'Easy';
-            spectator.component.createRandomSudoku(difficulty);
-            const gridAfter: SudokuGrid = (spectator.component as any).sudokuGrid();
-            expect(gridAfter).toHaveLength(9);
-            expect(gridAfter[0]).toHaveLength(9);
-        });
+            data: {title: 'Dang', description: 'You did not solve the puzzle in 01:01:01', icon: 'sentiment_dissatisfied'},
+        },
+    ])('opens the finish dialog (solved: $isGridValid)', ({isGridValid, data}: {isGridValid: boolean; data: object}) => {
+        create().componentInstance.openFinishDialog({grid, isGridValid, time: 3661});
+        expect(open).toHaveBeenCalledWith(FinishDialogComponent, {data});
     });
 });

@@ -1,84 +1,49 @@
-
+import {type ComponentFixture} from '@angular/core/testing';
+import {find, query, render, textOf} from '../../../testing/component';
 import {GridValueComponent} from './grid-value.component';
-import {Spectator, createComponentFactory, SpectatorFactory} from '@ngneat/spectator/vitest';
 
 describe('GridValueComponent', () => {
-    let spectator: Spectator<GridValueComponent>;
-    const createComponent: SpectatorFactory<GridValueComponent> = createComponentFactory({
-        component: GridValueComponent,
-        detectChanges: false,
-        shallow: true,
+    const stateOf = (inputs: Record<string, unknown>): DOMTokenList => find(render(GridValueComponent, inputs), '.grid-value').classList;
+
+    it.each([
+        {state: 'readonly', inputs: {isReadOnly: true}},
+        {state: 'clickable', inputs: {isReadOnly: false}},
+        {state: 'selected', inputs: {isSelected: true}},
+        {state: 'peer', inputs: {isPeer: true}},
+        {state: 'error', inputs: {hasError: true, value: 7}},
+        {state: 'success', inputs: {hasSuccess: true, value: 7}},
+        {state: 'nominees', inputs: {isSelected: true, showNominees: true}},
+    ])('shows the value as $state', ({state, inputs}: {state: string; inputs: Record<string, unknown>}) => {
+        expect(stateOf(inputs)).toContain(`grid-value--${state}`);
     });
 
-    beforeEach(() => spectator = createComponent());
-
-    it('Does show value as readonly', () => {
-        spectator.setInput('isReadOnly', true);
-        spectator.detectChanges();
-        expect(spectator.query('.grid-value')).toHaveClass(('grid-value--readonly'));
+    it('does not show a read-only value as clickable', () => {
+        expect(stateOf({isReadOnly: true})).not.toContain('grid-value--clickable');
     });
 
-    it('Does show value as clickable', () => {
-        spectator.setInput('isReadOnly', false);
-        spectator.detectChanges();
-        expect(spectator.query('.grid-value')).not.toHaveClass(('grid-value--readonly'));
-        expect(spectator.query('.grid-value')).toHaveClass(('grid-value--clickable'));
+    it('does not show the selected value as peer', () => {
+        expect(stateOf({isPeer: true, isSelected: true})).not.toContain('grid-value--peer');
     });
 
-    it('Does show value as selected', () => {
-        spectator.setInput('isSelected', true);
-        spectator.detectChanges();
-        expect(spectator.query('.grid-value')).toHaveClass(('grid-value--selected'));
+    it('does not mark empty or read-only values as error', () => {
+        expect(stateOf({hasError: true, value: null})).not.toContain('grid-value--error');
+        expect(stateOf({hasError: true, value: 7, isReadOnly: true})).not.toContain('grid-value--error');
     });
 
-    it('Does show value as peer', () => {
-        spectator.setInput('isPeer', true);
-        spectator.detectChanges();
-        expect(spectator.query('.grid-value')).toHaveClass(('grid-value--peer'));
+    it('shows the value without nominees', () => {
+        const fixture: ComponentFixture<GridValueComponent> = render(GridValueComponent, {value: 7});
+        expect(textOf(fixture, '.grid-value__value')).toBe('7');
+        expect(query(fixture, '.nominees-grid')).toBeNull();
     });
 
-    it('Does not mark the selected cell as a peer', () => {
-        spectator.setInput('isPeer', true);
-        spectator.setInput('isSelected', true);
-        spectator.detectChanges();
-        expect(spectator.query('.grid-value')).not.toHaveClass(('grid-value--peer'));
-        expect(spectator.query('.grid-value')).toHaveClass(('grid-value--selected'));
-    });
-
-    it('Does show value as error', () => {
-        spectator.setInput('hasError', true);
-        spectator.setInput('value', 7);
-        spectator.detectChanges();
-        expect(spectator.query('.grid-value')).toHaveClass(('grid-value--error'));
-    });
-
-    it('Does show value with status success', () => {
-        spectator.setInput('hasSuccess', true);
-        spectator.setInput('value', 7);
-        spectator.detectChanges();
-        expect(spectator.query('.grid-value')).toHaveClass(('grid-value--success'));
-    });
-
-    it('Does show nominees', () => {
-        spectator.setInput('showNominees', true);
-        spectator.setInput('isSelected', true);
-        spectator.setInput('nomineeValues', [1, 2, 3]);
-        spectator.detectChanges();
-        expect(spectator.query('.grid-value')).toHaveClass(('grid-value--nominees'));
-        expect(spectator.query('.nominees-grid__value:nth-of-type(1)')).toHaveExactText('1');
-        expect(spectator.query('.nominees-grid__value:nth-of-type(2)')).toHaveExactText('2');
-        expect(spectator.query('.nominees-grid__value:nth-of-type(3)')).toHaveExactText('3');
-    });
-
-    it('Does not show grid value when null', () => {
-        spectator.setInput('value', null);
-        spectator.detectChanges();
-        expect(spectator.query('.grid-value__value')).toBeNull();
-    });
-
-    it('Does show grid value', () => {
-        spectator.setInput('value', 7);
-        spectator.detectChanges();
-        expect(spectator.query('.grid-value__value')).toHaveExactText('7');
+    it('shows nominees when there is no value', () => {
+        const fixture: ComponentFixture<GridValueComponent> = render(GridValueComponent, {
+            value: null,
+            nomineeValues: [1, null, 3, null, null, null, null, null, 9],
+        });
+        expect(query(fixture, '.grid-value__value')).toBeNull();
+        expect(textOf(fixture, '.nominees-grid__value:nth-of-type(1)')).toBe('1');
+        expect(textOf(fixture, '.nominees-grid__value:nth-of-type(2)')).toBe('');
+        expect(textOf(fixture, '.nominees-grid__value:nth-of-type(9)')).toBe('9');
     });
 });

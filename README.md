@@ -7,8 +7,9 @@ A Sudoku game built with Angular and Angular Material.
 - **Angular 21** — framework
 - **Angular Material** — UI components (Material Design 3 theming)
 - **Vitest** — unit & component testing (via the `@angular/build:unit-test` builder)
-- **Cypress** — end-to-end & component testing
-- **ESLint** — linting (with Angular, TypeScript, Vitest, and Cypress plugins)
+- **Playwright** — end-to-end testing in Chromium, Firefox and mobile browsers, with accessibility checks by **axe**
+- **ESLint** — linting (with Angular, TypeScript, and Vitest plugins)
+- **html-validate** — validation of the HTML templates
 - **stylelint** — SCSS linting
 - **semantic-release** — automated versioning and changelog generation
 
@@ -53,33 +54,30 @@ npm run test:ci       # CI mode — runs tests once with coverage and no watch
 
 Tests run in jsdom via the Angular CLI's `@angular/build:unit-test` builder. Coverage is collected with `@vitest/coverage-v8` and reported as `lcov`, `text-summary`, and `html` under `coverage/`.
 
-### End-to-end tests (Cypress)
-
-The dev server must be running (`npm start`) before running E2E tests.
+### End-to-end tests (Playwright)
 
 ```bash
-npm run cypress:e2e            # run E2E tests in Chrome
-npm run cypress:e2e:firefox    # run E2E tests in Firefox
-npm run cypress:run            # run all Cypress specs headlessly
-npm run cypress:open           # open Cypress interactive test runner
+npx playwright install                  # once: download the browsers
+npm run e2e                             # run all tests in all browsers
+npm run e2e -- --project=mobile-safari  # run one project only
+npm run e2e -- --ui                     # interactive test runner
 ```
 
-### Component tests (Cypress)
+The projects are `chromium`, `firefox`, `mobile-chrome` (Pixel 7) and `mobile-safari` (iPhone 15). Playwright starts the dev server itself, or reuses one that is already running on port 4200.
 
-```bash
-npm run cypress:component      # run Cypress component tests
-```
+`e2e/accessibility.spec.ts` checks every page and dialog with axe in light and dark mode. Violations that are not fixed yet are listed there as `knownViolations`; the test fails for new violations and for entries that are no longer needed.
 
 ## Linting & Formatting
 
 ```bash
-npm run lint        # run eslint + stylelint (errors only)
-npm run fmt         # auto-fix eslint and stylelint issues
-npm run eslint      # eslint on JS/TS/HTML files
-npm run stylelint   # stylelint on SCSS files
+npm run lint           # run eslint + stylelint + html-validate (errors only)
+npm run fmt            # auto-fix eslint and stylelint issues
+npm run eslint         # eslint on JS/TS/HTML files
+npm run stylelint      # stylelint on SCSS files
+npm run html-validate  # html-validate on HTML files
 ```
 
-ESLint runs with plugins for Angular, TypeScript, Vitest, and Cypress. Stylelint extends `stylelint-config-recommended-scss`. Both are wired into CI as separate jobs.
+ESLint runs with plugins for Angular, TypeScript, and Vitest. Stylelint extends `stylelint-config-recommended-scss`. All linters are wired into CI as separate jobs.
 
 ## Releasing
 

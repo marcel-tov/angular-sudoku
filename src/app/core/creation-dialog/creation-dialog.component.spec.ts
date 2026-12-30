@@ -1,42 +1,30 @@
-
+import {type ComponentFixture, TestBed} from '@angular/core/testing';
+import {MatDialogRef} from '@angular/material/dialog';
+import {type Mock} from 'vitest';
+import {clickButton, render, textOf} from '../../../testing/component';
 import {CreationDialogComponent} from './creation-dialog.component';
-import {DOMSelector} from '@ngneat/spectator';
-import {Spectator, createComponentFactory, SpectatorFactory, byTextContent} from '@ngneat/spectator/vitest';
-import {
-    MatDialogModule,
-    MatDialogRef,
-    MAT_DIALOG_DATA,
-} from '@angular/material/dialog';
 
 describe('CreationDialogComponent', () => {
-    let spectator: Spectator<CreationDialogComponent>;
-    const createComponent: SpectatorFactory<CreationDialogComponent> = createComponentFactory({
-        component: CreationDialogComponent,
-        imports: [
-            MatDialogModule,
-        ],
-        mocks: [
-            MatDialogRef,
-        ],
-        providers: [
-            {provide: MAT_DIALOG_DATA, useValue: {}},
-        ],
-        detectChanges: false,
-        shallow: true,
+    let fixture: ComponentFixture<CreationDialogComponent>;
+    let close: Mock;
+
+    beforeEach(() => {
+        close = vi.fn();
+        TestBed.configureTestingModule({providers: [{provide: MatDialogRef, useValue: {close}}]});
+        fixture = render(CreationDialogComponent);
     });
 
-    beforeEach(() => spectator = createComponent());
-
-    it('Does return nothing on cancel', () => {
-        const selector: DOMSelector = byTextContent('cancel', {selector: 'button'});
-        spectator.click(selector);
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledWith();
+    it('shows the title', () => {
+        expect(textOf(fixture, 'h1')).toBe('Level of difficulty');
     });
 
-    it('Does return difficulty on submit', () => {
-        spectator.detectChanges();
-        const selector: DOMSelector = byTextContent('Medium', {selector: 'button'});
-        spectator.click(selector);
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledWith('Medium');
+    it('closes without a result on cancel', () => {
+        clickButton(fixture, 'cancel');
+        expect(close).toHaveBeenCalledWith();
+    });
+
+    it.each(['VeryEasy', 'Easy', 'Medium', 'Hard'])('closes with the difficulty %s', (difficulty: string) => {
+        clickButton(fixture, difficulty);
+        expect(close).toHaveBeenCalledWith(difficulty);
     });
 });
