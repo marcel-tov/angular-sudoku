@@ -1,15 +1,43 @@
-@use 'mixins' as *;
-
 .grid-footer-navigation {
-    margin: 0;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 8px 0;
 
-    &__button {
-        color: var(--font-color);
-        margin: 5px 0;
-        @include disablePinchZoom();
+  &__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 14px 0 10px;
+    border: 1px solid var(--light-border-color);
+    border-radius: 22px;
+    background: none;
+    color: var(--font-color);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--secondary-color-light);
     }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--focus-color);
+      outline-offset: 2px;
+    }
+
+    &[aria-pressed='true'] {
+      border-color: transparent;
+      background: var(--secondary-color);
+    }
+  }
 }

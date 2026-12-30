@@ -1,33 +1,22 @@
 <div class="grid-footer-navigation">
-  <button
-    class="grid-footer-navigation__button"
-    mat-raised-button
-    [color]="hasSelectedValue() && !showNominees() ? 'primary' : undefined"
-    type="button"
-    [disabled]="!hasSelectedValue()"
-    (click)="deleteValue.emit()"
-    aria-label="Delete a selected value"
-  >Delete number</button>
+  <button class="grid-footer-navigation__button" type="button" [disabled]="!canUndo()" (click)="undo.emit()">
+    <app-icon name="undo"></app-icon> Undo
+  </button>
 
   <button
     class="grid-footer-navigation__button"
-    mat-raised-button
-    [color]="showNominees() ? 'primary' : undefined"
     type="button"
-    (click)="nomineeToggle.emit()"
-    aria-label="Toggle field edit nominees"
-  >Nominees</button>
+    [attr.aria-pressed]="isNotesMode()"
+    (click)="notesToggle.emit()"
+  >
+    <app-icon name="editNote"></app-icon> Notes
+  </button>
 
   <mat-slide-toggle
-    color="primary"
+    class="grid-footer-navigation__help"
     [checked]="isHelpEnabled()"
     (change)="helpChange.emit($event.checked)"
-    aria-label="Enable help"
   >Help</mat-slide-toggle>
 </div>
 
-<div class="grid-footer-navigation">
-  <nominee-values
-    (selectValue)="selectValue.emit($event)"
-  ></nominee-values>
-</div>
+<number-pad [remaining]="remaining()" (enter)="enter.emit($event)"></number-pad>

@@ -32,7 +32,7 @@ export class SudokuPage {
     public readonly dialog: Locator;
 
     constructor(public readonly page: Page) {
-        this.cells = page.locator('.grid__value-wrapper');
+        this.cells = page.locator('.cell');
         this.dialog = page.getByRole('dialog');
     }
 
@@ -40,17 +40,12 @@ export class SudokuPage {
         await this.page.goto(`/${puzzle}`);
     }
 
-    /** The element that carries the state classes (selected, peer, error, …). */
-    public cellState(index: number): Locator {
-        return this.cells.nth(index).locator('.grid-value');
-    }
-
     public cellValue(index: number): Locator {
-        return this.cells.nth(index).locator('.grid-value__value');
+        return this.cells.nth(index).locator('.cell__value');
     }
 
-    public cellNominee(index: number, value: number): Locator {
-        return this.cells.nth(index).locator('.nominees-grid__value').nth(value - 1);
+    public cellNote(index: number, value: number): Locator {
+        return this.cells.nth(index).locator('.cell__note').nth(value - 1);
     }
 
     public async selectCell(index: number): Promise<void> {
@@ -58,15 +53,15 @@ export class SudokuPage {
     }
 
     public async enterValue(value: number): Promise<void> {
-        await this.button(`Select nominee value ${value}`).click();
+        await this.page.getByRole('button', {name: new RegExp(`^${value}\\W+\\d\\s+left$`)}).click();
     }
 
-    public async toggleNominees(): Promise<void> {
-        await this.button('Toggle field edit nominees').click();
+    public async toggleNotes(): Promise<void> {
+        await this.button('Notes').click();
     }
 
     public async enableHelp(): Promise<void> {
-        await this.page.getByRole('switch', {name: 'Enable help'}).click();
+        await this.page.getByRole('switch', {name: 'Help'}).click();
     }
 
     public button(name: string): Locator {

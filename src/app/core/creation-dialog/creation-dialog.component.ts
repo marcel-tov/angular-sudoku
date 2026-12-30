@@ -10,5 +10,10 @@ import {Difficulty} from '../sudoku/generator';
     imports: [MatDialogModule, MatButton],
 })
 export class CreationDialogComponent {
-    protected readonly difficulties: ReadonlyArray<Difficulty> = ['VeryEasy', 'Easy', 'Medium', 'Hard'];
+    protected readonly difficulties: ReadonlyArray<{value: Difficulty; label: string}> = [
+        {value: 'VeryEasy', label: 'Very easy'},
+        {value: 'Easy', label: 'Easy'},
+        {value: 'Medium', label: 'Medium'},
+        {value: 'Hard', label: 'Hard'},
+    ];
 }

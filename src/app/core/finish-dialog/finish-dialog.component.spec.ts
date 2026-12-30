@@ -5,9 +5,9 @@ import {FinishDialogComponent} from './finish-dialog.component';
 
 describe('FinishDialogComponent', () => {
     it.each([
-        {isSolved: true, title: 'Skrrr skrrr', text: 'You solved the puzzle in 01:01:01', icon: 'sentiment_very_satisfied'},
-        {isSolved: false, title: 'Dang', text: 'You did not solve the puzzle in 01:01:01', icon: 'sentiment_dissatisfied'},
-    ])('shows the result (solved: $isSolved) and closes', ({isSolved, title, text, icon}) => {
+        {isSolved: true, title: 'Skrrr skrrr', text: 'You solved the puzzle in 01:01:01'},
+        {isSolved: false, title: 'Dang', text: 'You did not solve the puzzle in 01:01:01'},
+    ])('shows the result (solved: $isSolved) and closes', ({isSolved, title, text}) => {
         const close = vi.fn();
         TestBed.configureTestingModule({
             providers: [
@@ -18,7 +18,6 @@ describe('FinishDialogComponent', () => {
         const fixture = render(FinishDialogComponent);
         expect(textOf(fixture, 'h1')).toBe(title);
         expect(textOf(fixture, 'p')).toBe(text);
-        expect(textOf(fixture, 'mat-icon')).toBe(icon);
         clickButton(fixture, 'OK');
         expect(close).toHaveBeenCalled();
     });

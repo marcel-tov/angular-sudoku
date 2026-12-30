@@ -3,7 +3,7 @@ import {PageNotFoundComponent} from './page-not-found.component';
 
 describe('PageNotFoundComponent', () => {
     it('shows 404 in the grid', () => {
-        expect(textOf(render(PageNotFoundComponent), 'sudoku-grid')).toBe('404');
+        expect(textOf(render(PageNotFoundComponent), 'sudoku-grid').replace(/\s/g, '')).toBe('404');
     });
 
     it('links to the home page', () => {

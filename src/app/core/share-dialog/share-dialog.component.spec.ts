@@ -41,7 +41,7 @@ describe('ShareDialogComponent', () => {
     });
 
     it('copies the link to the clipboard', () => {
-        clickButton(fixture, 'content_copy');
+        clickButton(fixture, 'Copy link');
         expect(copy).toHaveBeenCalledWith(link);
         expect(open).toHaveBeenCalledWith('Link copied to clipboard', undefined, {duration: 5000});
     });

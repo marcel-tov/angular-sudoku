@@ -1,5 +1,6 @@
 import {type ComponentFixture, TestBed} from '@angular/core/testing';
 import {MatDialog} from '@angular/material/dialog';
+import {Router} from '@angular/router';
 import {of} from 'rxjs';
 import {type Mock} from 'vitest';
 import {
@@ -20,14 +21,15 @@ describe('HomeComponent', () => {
     let fixture: ComponentFixture<HomeComponent>;
     let open: Mock;
     let openDialogs: Array<unknown>;
+    let navigateByUrl: Mock;
 
     const create = (grid?: string): void => {
         fixture = render(HomeComponent, {grid});
     };
     const cellAt = (index: number): HTMLElement =>
-        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.grid__value-wrapper')[index];
-    const valueAt = (index: number): string => cellAt(index).querySelector('.grid-value__value')?.textContent ?? '';
-    const countValues = (): number => (fixture.nativeElement as HTMLElement).querySelectorAll('.grid-value__value').length;
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.cell')[index];
+    const valueAt = (index: number): string => cellAt(index).querySelector('.cell__value')?.textContent ?? '';
+    const countValues = (): number => (fixture.nativeElement as HTMLElement).querySelectorAll('.cell__value').length;
     const press = (key: string, modifiers: KeyboardEventInit = {}): void => {
         window.dispatchEvent(new KeyboardEvent('keydown', {key, ...modifiers}));
         fixture.detectChanges();
@@ -40,7 +42,14 @@ describe('HomeComponent', () => {
     beforeEach(() => {
         open = vi.fn().mockReturnValue({afterClosed: () => of(undefined)});
         openDialogs = [];
-        TestBed.configureTestingModule({providers: [{provide: MatDialog, useValue: {open, openDialogs}}]});
+        navigateByUrl = vi.fn();
+        localStorage.clear();
+        TestBed.configureTestingModule({
+            providers: [
+                {provide: MatDialog, useValue: {open, openDialogs}},
+                {provide: Router, useValue: {navigateByUrl}},
+            ],
+        });
     });
 
     describe('puzzle', () => {
@@ -65,9 +74,9 @@ describe('HomeComponent', () => {
         });
 
         it('uses the number pad and the delete button', () => {
-            clickButton(fixture, '4');
+            clickButton(fixture, '4, 7 left');
             expect(valueAt(2)).toBe('4');
-            clickButton(fixture, 'Delete number');
+            clickButton(fixture, 'Delete');
             expect(valueAt(2)).toBe('');
         });
 
@@ -95,20 +104,68 @@ describe('HomeComponent', () => {
         });
     });
 
-    it('toggles notes, help and lock', () => {
+    describe('keyboard', () => {
+        beforeEach(() => {
+            create(PUZZLE);
+            document.body.append(fixture.nativeElement as HTMLElement);
+        });
+
+        it('moves selection and focus with the arrow keys', () => {
+            selectCell(2);
+            press('ArrowDown');
+            press('ArrowRight');
+            expect(cellAt(12).getAttribute('aria-pressed')).toBe('true');
+            expect(document.activeElement).toBe(cellAt(12));
+        });
+
+        it.each(['ctrlKey', 'metaKey'])('undoes with %s and z', modifier => {
+            selectCell(2);
+            press('4');
+            press('z', {[modifier]: true});
+            expect(valueAt(2)).toBe('');
+        });
+    });
+
+    it('toggles notes and help', () => {
         create(PUZZLE);
         selectCell(2);
-        clickButton(fixture, 'Nominees');
-        clickButton(fixture, '4');
-        expect(textOf(fixture, '.grid-value--selected .nominees-grid')).toBe('4');
+        clickButton(fixture, 'Notes');
+        clickButton(fixture, '4, 7 left');
+        expect(textOf(fixture, '.cell--selected .cell__notes')).toBe('4');
         find(fixture, 'button[role="switch"]').click();
         fixture.detectChanges();
-        clickButton(fixture, 'Nominees');
-        clickButton(fixture, '4');
-        expect(query(fixture, '.grid-value--success')).not.toBeNull();
-        clickButton(fixture, 'lock');
-        clickButton(fixture, 'clear_all');
+        clickButton(fixture, 'Notes');
+        clickButton(fixture, '4, 7 left');
+        expect(query(fixture, '.cell--success')).not.toBeNull();
+        clickButton(fixture, 'Undo');
+        expect(query(fixture, '.cell--success')).toBeNull();
+    });
+
+    it('lets the player enter a puzzle', () => {
+        create(PUZZLE);
+        clickButton(fixture, 'Edit puzzle');
+        clickButton(fixture, 'Clear all');
         expect(countValues()).toBe(0);
+        selectCell(0);
+        press('7');
+        clickButton(fixture, 'Play this puzzle');
+        expect(cellAt(0).classList).toContain('cell--readonly');
+        expect(navigateByUrl).toHaveBeenCalledWith('/');
+    });
+
+    it('continues the saved game', () => {
+        create(PUZZLE);
+        selectCell(2);
+        press('4');
+        fixture.destroy();
+        create(PUZZLE);
+        expect(valueAt(2)).toBe('4');
+        fixture.destroy();
+        create();
+        expect(valueAt(2)).toBe('4');
+        fixture.destroy();
+        create(ALMOST_SOLVED);
+        expect(countValues()).toBe(80);
     });
 
     it.each([
@@ -118,29 +175,29 @@ describe('HomeComponent', () => {
         create(ALMOST_SOLVED);
         selectCell(80);
         expect(open).not.toHaveBeenCalled();
-        clickButton(fixture, digit);
+        press(digit);
         expect(open).toHaveBeenCalledWith(FinishDialogComponent, {data: {isSolved, time: 0}});
     });
 
     it('shares the puzzle without the entered values', () => {
         create(PUZZLE);
         selectCell(2);
-        clickButton(fixture, '4');
-        clickButton(fixture, 'share');
+        clickButton(fixture, '4, 7 left');
+        clickButton(fixture, 'Share puzzle');
         expect(open).toHaveBeenCalledWith(ShareDialogComponent, {data: {grid: parseGrid(PUZZLE)}});
     });
 
     it('starts a new game with the chosen difficulty', () => {
         create(PUZZLE);
         open.mockReturnValue({afterClosed: () => of('VeryEasy')});
-        clickButton(fixture, 'autorenew');
+        clickButton(fixture, 'New game');
         expect(open).toHaveBeenCalledWith(CreationDialogComponent);
         expect(countValues()).toBeGreaterThanOrEqual(46);
     });
 
     it('keeps the game when the creation dialog is cancelled', () => {
         create(PUZZLE);
-        clickButton(fixture, 'autorenew');
+        clickButton(fixture, 'New game');
         expect(countValues()).toBe(30);
     });
 });

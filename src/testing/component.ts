@@ -32,12 +32,12 @@ export function textOf(fixture: ComponentFixture<unknown>, selector: string): st
     return find(fixture, selector).textContent.trim();
 }
 
-/** Clicks the button with exactly the given text (or icon name) and updates the view. */
-export function clickButton(fixture: ComponentFixture<unknown>, text: string): void {
+/** Clicks the button with exactly the given name (aria-label or text) and updates the view. */
+export function clickButton(fixture: ComponentFixture<unknown>, name: string): void {
     const button: HTMLButtonElement | undefined = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'))
-        .find((element: HTMLButtonElement) => element.textContent.trim() === text);
+        .find((element: HTMLButtonElement) => (element.getAttribute('aria-label') ?? element.textContent.trim()) === name);
     if (!button) {
-        throw new Error(`No button with the text "${text}"`);
+        throw new Error(`No button with the name "${name}"`);
     }
 
     button.click();

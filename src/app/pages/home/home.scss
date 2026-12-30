@@ -1,10 +1,35 @@
+// The whole game fits on the screen: the grid takes the space that is left
+// by the controls and the footer (about 300px in height).
 .home {
-  display: flex;
-  justify-content: center;
+  box-sizing: border-box;
+  width: min(100%, 600px, max(280px, 100dvh - 300px));
+  margin: 0 auto;
+  padding: 4px 8px 0;
+}
 
-  &__game {
-    margin: 0 10px;
+// Phone in landscape: the controls move next to the grid
+@media (orientation: landscape) and (max-height: 600px) {
+  .home {
+    display: grid;
+    grid-template:
+      'grid top' auto
+      'grid controls' 1fr
+      / min(100dvh - 16px, 55vw) minmax(0, 360px);
+    column-gap: 16px;
+    justify-content: center;
     width: 100%;
-    max-width: 600px;
+    padding: 8px;
+
+    &__top {
+      grid-area: top;
+    }
+
+    &__grid {
+      grid-area: grid;
+    }
+
+    &__controls {
+      grid-area: controls;
+    }
   }
 }

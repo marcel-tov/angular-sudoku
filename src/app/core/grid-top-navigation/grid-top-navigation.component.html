@@ -1,58 +1,27 @@
 <div class="grid-top-navigation">
-  <button
-    mat-icon-button
-    color="primary"
-    type="button"
-    matTooltip="Share sudoku"
-    (click)="share.emit()"
-    aria-label="Share sudoku by url"
-  >
-    <mat-icon>share</mat-icon>
-  </button>
-
-  <div class="grid-top-navigation__game">
-    <button
-      mat-icon-button
-      color="primary"
-      type="button"
-      matTooltip="Start a new game"
-      (click)="create.emit()"
-      aria-label="Start a new game"
-    >
-      <mat-icon>autorenew</mat-icon>
-    </button>
-
-    <div>{{time()}}</div>
+  <div>
+    <h1 class="grid-top-navigation__title">Sudoku</h1>
+    <div class="grid-top-navigation__status">{{ isEditing() ? 'Edit puzzle' : time() }}</div>
   </div>
 
-  <div>
-    @if (!lockValues()) {
-      <button
-        mat-icon-button
-        color="primary"
-        type="button"
-        matTooltip="Clear all values"
-        (click)="clearAll.emit()"
-        aria-label="Clear all values"
-      >
-        <mat-icon>clear_all</mat-icon>
+  <div class="grid-top-navigation__actions">
+    @if (isEditing()) {
+      <button mat-icon-button type="button" matTooltip="Clear all" aria-label="Clear all" (click)="clearAll.emit()">
+        <app-icon name="deleteSweep"></app-icon>
+      </button>
+      <button mat-icon-button type="button" matTooltip="Play this puzzle" aria-label="Play this puzzle" (click)="finishEditing.emit()">
+        <app-icon name="check"></app-icon>
+      </button>
+    } @else {
+      <button mat-icon-button type="button" matTooltip="New game" aria-label="New game" (click)="create.emit()">
+        <app-icon name="autorenew"></app-icon>
+      </button>
+      <button mat-icon-button type="button" matTooltip="Share puzzle" aria-label="Share puzzle" (click)="share.emit()">
+        <app-icon name="share"></app-icon>
+      </button>
+      <button mat-icon-button type="button" matTooltip="Edit puzzle" aria-label="Edit puzzle" (click)="edit.emit()">
+        <app-icon name="edit"></app-icon>
       </button>
     }
-
-    <button
-      mat-icon-button
-      color="primary"
-      type="button"
-      matTooltip="Lock values"
-      (click)="lockValuesChange.emit()"
-      aria-label="Make locked fields editable"
-    >
-      @if (!lockValues()) {
-        <mat-icon>lock_open</mat-icon>
-      }
-      @if (lockValues()) {
-        <mat-icon>lock</mat-icon>
-      }
-    </button>
   </div>
 </div>

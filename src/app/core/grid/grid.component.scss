@@ -1,47 +1,99 @@
-@use 'mixins' as *;
-
 :host {
   display: block;
+  container-type: inline-size;
 }
 
 .grid {
   display: grid;
   grid-template-columns: repeat(9, 1fr);
-  grid-template-rows: repeat(9, 1fr);
+}
+
+// Each cell draws only its top and left borders so adjacent cells never double
+// up on the shared edge. The outer bottom and right edges are painted by the
+// last row and column.
+.cell {
+  display: grid;
+  place-content: center;
   aspect-ratio: 1 / 1;
-  width: 100%;
-  min-width: 360px;
-  margin-bottom: 4px;
+  min-width: 0;
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid var(--border-color);
+  border-top: 1px solid var(--light-border-color);
+  border-left: 1px solid var(--light-border-color);
+  background: var(--cell-background-color);
+  color: var(--entered-color);
+  font: inherit;
+  font-size: 6cqi;
+  line-height: 1;
+  outline: 0 solid transparent;
+  cursor: pointer;
+  user-select: none;
 
-  &__value-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 1 / 1;
-    box-sizing: border-box;
-    // Each cell draws only its top and left borders so adjacent cells
-    // never double up on the shared edge (which would render as 2px).
-    // The outer bottom/right edges are painted by the last row/column
-    // via --grid-bottom / --grid-end.
-    border-top: 1px solid var(--light-border-color);
-    border-left: 1px solid var(--light-border-color);
-    @include disablePinchZoom();
+  &--group-top {
+    border-top: 2px solid var(--border-color);
+  }
 
-    &--group-top {
-      border-top: 1px solid var(--border-color);
-    }
+  &--group-start {
+    border-left: 2px solid var(--border-color);
+  }
 
-    &--group-end {
-      border-left: 1px solid var(--border-color);
-    }
+  &--grid-bottom {
+    border-bottom-width: 2px;
+  }
 
-    &--grid-bottom {
-      border-bottom: 1px solid var(--border-color);
-    }
+  &--grid-end {
+    border-right-width: 2px;
+  }
 
-    &--grid-end {
-      border-right: 1px solid var(--border-color);
-    }
+  &--readonly {
+    background: var(--primary-color);
+    color: var(--font-color);
+    font-weight: 500;
+  }
+
+  &--peer {
+    background: var(--secondary-color-light);
+  }
+
+  &--same-value {
+    background: var(--same-value-color);
+  }
+
+  &--selected {
+    background: var(--secondary-color);
+    outline: 2px solid var(--entered-color);
+    outline-offset: -2px;
+  }
+
+  &--notes-mode {
+    outline-style: dashed;
+  }
+
+  &--success {
+    color: var(--success-color);
+  }
+
+  &--error {
+    color: var(--error-color);
+    // Not only by color
+    text-decoration: underline wavy;
+    text-decoration-thickness: 1px;
+  }
+
+  &:focus-visible {
+    outline-width: 3px;
+    outline-color: var(--focus-color);
+    outline-offset: -3px;
+  }
+
+  &__notes {
+    display: grid;
+    grid-template-columns: repeat(3, 3.3cqi);
+    grid-auto-rows: 3.3cqi;
+    place-items: center;
+    color: var(--light-font-color);
+    font-size: 3.2cqi;
   }
 }

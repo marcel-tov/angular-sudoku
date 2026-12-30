@@ -1,8 +1,8 @@
 import {expect, test} from '@playwright/test';
 import {EMPTY_PUZZLE, NEARLY_SOLVED_PUZZLE, PUZZLE, SudokuPage} from './sudoku-page';
 
-const SELECTED: RegExp = /grid-value--selected/;
-const PEER: RegExp = /grid-value--peer/;
+const SELECTED: RegExp = /cell--selected/;
+const PEER: RegExp = /cell--peer/;
 
 test.describe('grid', () => {
     test('renders 81 cells', async ({page}) => {
@@ -30,19 +30,22 @@ test.describe('cell interaction', () => {
 
     test('selects an empty cell', async () => {
         await sudoku.selectCell(2);
-        await expect(sudoku.cellState(2)).toHaveClass(SELECTED);
+        await expect(sudoku.cells.nth(2)).toHaveClass(SELECTED);
     });
 
-    test('does not select a prefilled cell', async () => {
+    test('does not change a prefilled cell', async ({page}) => {
         await sudoku.selectCell(0);
-        await expect(sudoku.cellState(0)).not.toHaveClass(SELECTED);
+        await expect(sudoku.cells.nth(0)).toHaveClass(SELECTED);
+        await page.keyboard.press('4');
+        await page.keyboard.press('Backspace');
+        await expect(sudoku.cellValue(0)).toHaveText('5');
     });
 
     test('enters a value with the number pad and deletes it', async () => {
         await sudoku.selectCell(2);
         await sudoku.enterValue(4);
         await expect(sudoku.cellValue(2)).toHaveText('4');
-        await sudoku.button('Delete a selected value').click();
+        await sudoku.button('Delete').click();
         await expect(sudoku.cellValue(2)).toHaveCount(0);
     });
 
@@ -54,18 +57,58 @@ test.describe('cell interaction', () => {
         await expect(sudoku.cellValue(2)).toHaveCount(0);
     });
 
-    test('toggles nominees when the selected cell is clicked again', async () => {
+    test('toggles notes when the selected cell is clicked again', async () => {
         await sudoku.selectCell(2);
         await sudoku.selectCell(2);
-        await expect(sudoku.cellState(2)).toHaveClass(/grid-value--nominees/);
+        await expect(sudoku.cells.nth(2)).toHaveClass(/cell--notes-mode/);
     });
 
-    test('unlocks prefilled cells and clears all values', async () => {
-        await sudoku.button('Make locked fields editable').click();
+    test('highlights the same digits', async () => {
         await sudoku.selectCell(0);
-        await expect(sudoku.cellState(0)).toHaveClass(SELECTED);
-        await sudoku.button('Clear all values').click();
-        await expect(sudoku.page.locator('.grid-value__value')).toHaveCount(0);
+        await expect(sudoku.page.locator('.cell--same-value')).toHaveText(['5', '5']);
+    });
+
+    test('moves with the arrow keys', async ({page}) => {
+        await sudoku.selectCell(2);
+        await page.keyboard.press('ArrowRight');
+        await page.keyboard.press('ArrowDown');
+        await expect(sudoku.cells.nth(12)).toHaveClass(SELECTED);
+        await expect(sudoku.cells.nth(12)).toBeFocused();
+    });
+
+    test('undoes with the button and the keyboard', async ({page}) => {
+        await sudoku.selectCell(2);
+        await sudoku.enterValue(4);
+        await sudoku.enterValue(5);
+        await sudoku.button('Undo').click();
+        await expect(sudoku.cellValue(2)).toHaveText('4');
+        await page.keyboard.press('ControlOrMeta+z');
+        await expect(sudoku.cellValue(2)).toHaveCount(0);
+        await expect(sudoku.button('Undo')).toBeDisabled();
+    });
+});
+
+test.describe('saved game', () => {
+    test('continues after a reload and on the home page', async ({page}) => {
+        const sudoku: SudokuPage = new SudokuPage(page);
+        await sudoku.open(PUZZLE);
+        await sudoku.selectCell(2);
+        await sudoku.enterValue(4);
+        await page.reload();
+        await expect(sudoku.cellValue(2)).toHaveText('4');
+        await sudoku.open();
+        await expect(sudoku.cellValue(2)).toHaveText('4');
+    });
+
+    test('a new game replaces the puzzle of a share link', async ({page}) => {
+        const sudoku: SudokuPage = new SudokuPage(page);
+        await sudoku.open(NEARLY_SOLVED_PUZZLE);
+        await sudoku.button('New game').click();
+        await sudoku.dialog.getByRole('button', {name: 'Hard'}).click();
+        await expect(page).toHaveURL('/');
+        const puzzle: Array<string> = await sudoku.cells.allInnerTexts();
+        await page.reload();
+        await expect(sudoku.cells).toHaveText(puzzle);
     });
 });
 
@@ -91,7 +134,7 @@ test.describe('peer highlighting', () => {
     };
 
     const highlightedCells = async (): Promise<Array<number>> => {
-        const classes: Array<string> = await sudoku.page.locator('.grid-value')
+        const classes: Array<string> = await sudoku.page.locator('.cell')
             .evaluateAll((cells: Array<Element>) => cells.map((cell: Element) => cell.className));
 
         return classes.flatMap((className: string, index: number) => PEER.test(className) ? [index] : []);
@@ -105,39 +148,39 @@ test.describe('peer highlighting', () => {
     test('highlights row, column and square and follows the selection', async () => {
         for (const index of [40, 0, 80]) {
             await sudoku.selectCell(index);
-            await expect(sudoku.cellState(index)).toHaveClass(SELECTED);
+            await expect(sudoku.cells.nth(index)).toHaveClass(SELECTED);
             expect(await highlightedCells()).toEqual(peersOf(index));
         }
     });
 });
 
-test.describe('nominees', () => {
+test.describe('notes', () => {
     let sudoku: SudokuPage;
 
     test.beforeEach(async ({page}) => {
         sudoku = new SudokuPage(page);
         await sudoku.open(PUZZLE);
         await sudoku.selectCell(2);
-        await sudoku.toggleNominees();
+        await sudoku.toggleNotes();
     });
 
-    test('adds and removes nominees', async () => {
+    test('adds and removes notes', async () => {
         await sudoku.enterValue(3);
         await sudoku.enterValue(4);
-        await expect(sudoku.cellNominee(2, 3)).toHaveText('3');
-        await expect(sudoku.cellNominee(2, 4)).toHaveText('4');
+        await expect(sudoku.cellNote(2, 3)).toHaveText('3');
+        await expect(sudoku.cellNote(2, 4)).toHaveText('4');
         await sudoku.enterValue(3);
-        await expect(sudoku.cellNominee(2, 3)).toHaveText('');
+        await expect(sudoku.cellNote(2, 3)).toHaveText('');
     });
 
-    test('removes a nominee from the row when the value is entered there', async () => {
+    test('removes a note from the row when the value is entered there', async () => {
         await sudoku.enterValue(5);
-        await expect(sudoku.cellNominee(2, 5)).toHaveText('5');
+        await expect(sudoku.cellNote(2, 5)).toHaveText('5');
         await sudoku.selectCell(3);
-        await sudoku.toggleNominees();
+        await sudoku.toggleNotes();
         await sudoku.enterValue(5);
         await expect(sudoku.cellValue(3)).toHaveText('5');
-        await expect(sudoku.cellNominee(2, 5)).toHaveText('');
+        await expect(sudoku.cellNote(2, 5)).toHaveText('');
     });
 });
 
@@ -149,7 +192,7 @@ test.describe('help', () => {
             await sudoku.selectCell(2);
             await sudoku.enterValue(value);
             await sudoku.enableHelp();
-            await expect(sudoku.cellState(2)).toHaveClass(new RegExp(`grid-value--${state}`));
+            await expect(sudoku.cells.nth(2)).toHaveClass(new RegExp(`cell--${state}`));
         });
     }
 });
@@ -190,35 +233,38 @@ test.describe('dialogs', () => {
     });
 
     test('starts a new game with the chosen difficulty', async () => {
-        await sudoku.button('Start a new game').click();
+        await sudoku.button('New game').click();
         await expect(sudoku.dialog).toContainText('Level of difficulty');
         await sudoku.dialog.getByRole('button', {name: 'Easy', exact: true}).click();
         await expect(sudoku.dialog).toHaveCount(0);
-        await expect(sudoku.page.locator('.grid-value__value').first()).toBeVisible();
+        await expect(sudoku.page.locator('.cell__value').first()).toBeVisible();
     });
 
     test('shares a link that opens the same puzzle', async ({page}) => {
         await sudoku.open(PUZZLE);
-        await sudoku.button('Share sudoku by url').click();
+        await sudoku.button('Share puzzle').click();
         const link: string = await sudoku.dialog.getByRole('textbox').inputValue();
         await sudoku.dialog.getByRole('button', {name: 'close'}).click();
         await page.goto(link);
         await expect(sudoku.cellValue(0)).toHaveText('5');
         await expect(sudoku.cellValue(80)).toHaveText('9');
-        await expect(page.locator('.grid-value__value')).toHaveCount(30);
+        await expect(page.locator('.cell__value')).toHaveCount(30);
     });
 
-    test('shares a puzzle the player has entered', async () => {
-        await sudoku.button('Make locked fields editable').click();
+    test('shares a puzzle the player has entered', async ({page}) => {
+        await sudoku.open(PUZZLE);
+        await sudoku.button('Edit puzzle').click();
+        await sudoku.button('Clear all').click();
+        await expect(page.locator('.cell__value')).toHaveCount(0);
         await sudoku.selectCell(0);
         await sudoku.enterValue(7);
-        await sudoku.button('Make locked fields editable').click();
-        await sudoku.button('Share sudoku by url').click();
+        await sudoku.button('Play this puzzle').click();
+        await sudoku.button('Share puzzle').click();
         await expect(sudoku.dialog.getByRole('textbox')).toHaveValue(new RegExp(`/7${'\\.'.repeat(80)}$`));
     });
 
     test('confirms that the link was copied', async ({page}) => {
-        await sudoku.button('Share sudoku by url').click();
+        await sudoku.button('Share puzzle').click();
         await sudoku.button('Copy link').click();
         await expect(page.getByText('Link copied to clipboard')).toBeVisible();
     });

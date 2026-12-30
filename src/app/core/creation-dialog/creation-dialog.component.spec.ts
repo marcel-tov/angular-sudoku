@@ -23,8 +23,13 @@ describe('CreationDialogComponent', () => {
         expect(close.mock.calls[0][0]).toBeFalsy();
     });
 
-    it.each(['VeryEasy', 'Easy', 'Medium', 'Hard'])('closes with the difficulty %s', difficulty => {
-        clickButton(fixture, difficulty);
+    it.each([
+        {label: 'Very easy', difficulty: 'VeryEasy'},
+        {label: 'Easy', difficulty: 'Easy'},
+        {label: 'Medium', difficulty: 'Medium'},
+        {label: 'Hard', difficulty: 'Hard'},
+    ])('closes with the difficulty $difficulty', ({label, difficulty}) => {
+        clickButton(fixture, label);
         expect(close).toHaveBeenCalledWith(difficulty);
     });
 });
