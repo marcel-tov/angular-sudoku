@@ -17,6 +17,7 @@
       "ES2022",
       "dom"
     ],
+    "resolveJsonModule": true,
     "useDefineForClassFields": false,
     "skipLibCheck": true
   }

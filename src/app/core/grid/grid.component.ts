@@ -67,7 +67,7 @@ class GridComponent {
     protected readonly selectedRowIndex: WritableSignal<number | null> = signal<number | null>(null);
     protected readonly selectedColIndex: WritableSignal<number | null> = signal<number | null>(null);
     protected readonly isHelpEnabled: WritableSignal<boolean> = signal(false);
-    protected readonly gridNomineeValues: WritableSignal<Array<Array<Array<SudokuValue>>>> = signal<Array<Array<Array<SudokuValue>>>>([]);
+    protected readonly gridNomineeValues: WritableSignal<Array<Array<SudokuRow>>> = signal<Array<Array<SudokuRow>>>([]);
     protected readonly formattedTime: Signal<string> = computed(() => timerFormatter(this.time()));
 
     // Internal state
@@ -292,8 +292,8 @@ class GridComponent {
     }
 
     private toggleNomineeValue(row: number, col: number, value: SudokuValue): void {
-        this.gridNomineeValues.update((nominees: Array<Array<Array<SudokuValue>>>) => {
-            const updated: Array<Array<Array<SudokuValue>>> = nominees.map((r: Array<Array<SudokuValue>>) => r.map((c: Array<SudokuValue>) => [...c]));
+        this.gridNomineeValues.update((nominees: Array<Array<SudokuRow>>) => {
+            const updated: Array<Array<SudokuRow>> = nominees.map((r: Array<SudokuRow>) => r.map((c: SudokuRow): SudokuRow => [...c]));
 
             if (value === null) {
                 updated[row][col] = getEmptyRow();
@@ -315,8 +315,8 @@ class GridComponent {
 
         const v: number = Number(value);
 
-        this.gridNomineeValues.update((nominees: Array<Array<Array<SudokuValue>>>) => {
-            const updated: Array<Array<Array<SudokuValue>>> = nominees.map((r: Array<Array<SudokuValue>>) => r.map((c: Array<SudokuValue>) => [...c]));
+        this.gridNomineeValues.update((nominees: Array<Array<SudokuRow>>) => {
+            const updated: Array<Array<SudokuRow>> = nominees.map((r: Array<SudokuRow>) => r.map((c: SudokuRow): SudokuRow => [...c]));
 
             // Empty nominees of the just-filled cell
             updated[selRow][selCol] = getEmptyRow();

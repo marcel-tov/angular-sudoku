@@ -3,7 +3,7 @@ import {RouterOutlet} from '@angular/router';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatTooltipModule} from '@angular/material/tooltip';
-import {environment} from '../environments/environment';
+import {version} from '../../package.json';
 import {ThemeService} from './core/theme/theme.service';
 
 @Component({
@@ -14,6 +14,6 @@ import {ThemeService} from './core/theme/theme.service';
     imports: [RouterOutlet, MatButtonModule, MatIconModule, MatTooltipModule],
 })
 export class AppComponent {
-    protected readonly version: string = environment.version;
+    protected readonly version: string = version;
     protected readonly theme: ThemeService = inject(ThemeService);
 }

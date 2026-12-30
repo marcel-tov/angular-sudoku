@@ -1,11 +1,8 @@
 'use strict';
 
 const js = require('@eslint/js');
-const tsPlugin = require('@typescript-eslint/eslint-plugin');
-const tsParser = require('@typescript-eslint/parser');
-const angularPlugin = require('@angular-eslint/eslint-plugin');
-const angularTemplatePlugin = require('@angular-eslint/eslint-plugin-template');
-const angularTemplateParser = require('@angular-eslint/template-parser');
+const tseslint = require('typescript-eslint');
+const angular = require('angular-eslint');
 const vitestPlugin = require('@vitest/eslint-plugin');
 const globals = require('globals');
 
@@ -94,8 +91,8 @@ const tsRules = {
     'no-unused-vars': 'off',
 
     // @typescript-eslint/recommended (entry[1] = eslint-recommended overrides, entry[2] = TS rules)
-    ...tsPlugin.configs['flat/recommended'][1].rules,
-    ...tsPlugin.configs['flat/recommended'][2].rules,
+    ...tseslint.configs.recommended[1].rules,
+    ...tseslint.configs.recommended[2].rules,
 
     // Custom overrides
     '@typescript-eslint/adjacent-overload-signatures': 'error',
@@ -189,11 +186,11 @@ module.exports = [
     {
         files: ['src/**/*.ts'],
         plugins: {
-            '@typescript-eslint': tsPlugin,
-            '@angular-eslint': angularPlugin,
+            '@typescript-eslint': tseslint.plugin,
+            '@angular-eslint': angular.tsPlugin,
         },
         languageOptions: {
-            parser: tsParser,
+            parser: tseslint.parser,
             parserOptions: {project: 'tsconfig.eslint.json', sourceType: 'module'},
             globals: {...globals.browser, ...globals.es2020},
         },
@@ -225,17 +222,17 @@ module.exports = [
         files: ['**/*.ts'],
         ignores: ['src/**/*.ts'],
         plugins: {
-            '@typescript-eslint': tsPlugin,
+            '@typescript-eslint': tseslint.plugin,
         },
         languageOptions: {
-            parser: tsParser,
+            parser: tseslint.parser,
             parserOptions: {project: 'tsconfig.node.json', sourceType: 'module'},
             globals: {...globals.node},
         },
         rules: {
             ...js.configs.recommended.rules,
-            ...tsPlugin.configs['flat/recommended-type-checked'][1].rules,
-            ...tsPlugin.configs['flat/recommended-type-checked'][2].rules,
+            ...tseslint.configs.recommendedTypeChecked[1].rules,
+            ...tseslint.configs.recommendedTypeChecked[2].rules,
             ...jsRules,
             ...tsRules,
             ...nodeRules,
@@ -246,7 +243,7 @@ module.exports = [
         },
     },
 
-    // 5. Root JavaScript config files (commitlint.config.js etc.)
+    // 5. Root JavaScript config files (eslint.config.js)
     {
         files: ['**/*.js'],
         ignores: ['src/**/*.js'],
@@ -264,10 +261,10 @@ module.exports = [
     // 6. Angular HTML templates
     {
         files: ['**/*.html'],
-        plugins: {'@angular-eslint/template': angularTemplatePlugin},
-        languageOptions: {parser: angularTemplateParser},
+        plugins: {'@angular-eslint/template': angular.templatePlugin},
+        languageOptions: {parser: angular.templateParser},
         rules: {
-            ...angularTemplatePlugin.configs.recommended.rules,
+            ...Object.assign({}, ...angular.configs.templateRecommended.map(({rules}) => rules)),
             '@angular-eslint/template/banana-in-box': 'error',
             '@angular-eslint/template/conditional-complexity': 'error',
             '@angular-eslint/template/cyclomatic-complexity': 'warn',
