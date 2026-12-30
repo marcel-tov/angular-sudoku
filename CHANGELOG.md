@@ -1,3 +1,9 @@
+# [1.18.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.17.1...v1.18.0) (2026-12-30)
+
+### Features
+
+* pause the timer in the background and offer a new game after solving ([#163](https://github.com/marcel-tov/angular-sudoku/issues/163)) ([4e51aab](https://github.com/marcel-tov/angular-sudoku/commit/4e51aab8c5571cd942a1a53d794a98365992a7e5))
+
 ## [1.17.1](https://github.com/marcel-tov/angular-sudoku/compare/v1.17.0...v1.17.1) (2026-12-30)
 
 ### Bug Fixes
