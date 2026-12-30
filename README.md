@@ -100,7 +100,7 @@ Every push to `main` is deployed to GitHub Pages after all checks have passed an
 
 The app can be installed and works offline. The service worker (`ngsw-config.json`) stores all files on the first visit. After a deployment it still starts the old version once and loads the new one in the background for the next start.
 
-The app is a single page without a router. Share links contain the puzzle behind the `#`: 81 characters, row by row, with `.` or `0` for empty cells.
+The app is a single page without a router. Share links contain the puzzle behind the `#`: 81 characters, row by row, with `.` or `0` for empty cells. The share button opens the share menu on phones and copies the link on computers.
 
 ## Difficulty
 

@@ -40,6 +40,30 @@ export class SudokuPage {
         await this.page.goto(puzzle ? `/#${puzzle}` : '/');
     }
 
+    /**
+     * Records the shared links instead of opening the share menu of the device. Has to be called
+     * before the page is opened.
+     */
+    public async recordSharedLinks({hasShareMenu}: {hasShareMenu: boolean}): Promise<void> {
+        await this.page.addInitScript((hasMenu: boolean) => {
+            const links: Array<string> = [];
+            const share = ({url}: ShareData): Promise<void> => {
+                links.push(`menu: ${url}`);
+
+                return Promise.resolve();
+            };
+            Object.assign(window, {sharedLinks: links});
+            Object.defineProperty(navigator, 'share', {value: hasMenu ? share : undefined});
+            window.addEventListener('copy', ({target}) => {
+                links.push(`copied: ${(target as HTMLTextAreaElement).value}`);
+            });
+        }, hasShareMenu);
+    }
+
+    public sharedLinks(): Promise<Array<string>> {
+        return this.page.evaluate(() => (window as unknown as {sharedLinks: Array<string>}).sharedLinks);
+    }
+
     public cellValue(index: number): Locator {
         return this.cells.nth(index).locator('.cell__value');
     }

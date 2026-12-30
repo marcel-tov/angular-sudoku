@@ -257,19 +257,37 @@ test.describe('dialogs', () => {
         await expect(sudoku.dialog).toHaveCount(0);
         await expect(sudoku.page.locator('.cell__value').first()).toBeVisible();
     });
+});
 
-    test('shares a link that opens the same puzzle', async ({page}) => {
+test.describe('sharing', () => {
+    test('copies a link that opens the same puzzle', async ({page}) => {
+        const sudoku = new SudokuPage(page);
+        await sudoku.recordSharedLinks({hasShareMenu: false});
         await sudoku.open(PUZZLE);
         await sudoku.button('Share puzzle').click();
-        const link: string = await sudoku.dialog.getByRole('textbox').inputValue();
-        await sudoku.dialog.getByRole('button', {name: 'close'}).click();
-        await page.goto(link);
+        await expect(page.getByText('Link to this puzzle copied')).toBeVisible();
+
+        const [link] = await sudoku.sharedLinks();
+        await sudoku.open(EMPTY_PUZZLE);
+        await expect(page.locator('.cell__value')).toHaveCount(0);
+        await page.goto(link.replace('copied: ', ''));
         await expect(sudoku.cellValue(0)).toHaveText('5');
         await expect(sudoku.cellValue(80)).toHaveText('9');
         await expect(page.locator('.cell__value')).toHaveCount(30);
     });
 
-    test('shares a puzzle the player has entered', async ({page}) => {
+    test('opens the share menu on phones', async ({page, isMobile, baseURL}) => {
+        test.skip(!isMobile, 'Computers copy the link');
+        const sudoku = new SudokuPage(page);
+        await sudoku.recordSharedLinks({hasShareMenu: true});
+        await sudoku.open(PUZZLE);
+        await sudoku.button('Share puzzle').click();
+        await expect.poll(() => sudoku.sharedLinks()).toEqual([`menu: ${baseURL}/#${PUZZLE.replaceAll('0', '.')}`]);
+    });
+
+    test('shares a puzzle the player has entered', async ({page, baseURL}) => {
+        const sudoku = new SudokuPage(page);
+        await sudoku.recordSharedLinks({hasShareMenu: false});
         await sudoku.open(PUZZLE);
         await sudoku.button('Edit puzzle').click();
         await sudoku.button('Clear all').click();
@@ -278,13 +296,7 @@ test.describe('dialogs', () => {
         await sudoku.enterValue(7);
         await sudoku.button('Play this puzzle').click();
         await sudoku.button('Share puzzle').click();
-        await expect(sudoku.dialog.getByRole('textbox')).toHaveValue(new RegExp(`/#7${'\\.'.repeat(80)}$`));
-    });
-
-    test('confirms that the link was copied', async ({page}) => {
-        await sudoku.button('Share puzzle').click();
-        await sudoku.button('Copy link').click();
-        await expect(page.getByText('Link copied to clipboard')).toBeVisible();
+        await expect.poll(() => sudoku.sharedLinks()).toEqual([`copied: ${baseURL}/#7${'.'.repeat(80)}`]);
     });
 });
 

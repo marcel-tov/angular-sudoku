@@ -48,11 +48,12 @@ const SCENES: Array<IScene> = [
         },
     },
     {
-        name: 'share dialog',
+        name: 'share notification',
         open: async (sudoku: SudokuPage): Promise<void> => {
+            await sudoku.recordSharedLinks({hasShareMenu: false});
             await sudoku.open(PUZZLE);
             await sudoku.button('Share puzzle').click();
-            await expect(sudoku.dialog).toBeVisible();
+            await expect(sudoku.page.getByText('Link to this puzzle copied')).toBeVisible();
         },
     },
     {
