@@ -1,27 +1,21 @@
-
+import {type ComponentFixture} from '@angular/core/testing';
+import {find, query, render} from '../../../testing/component';
 import {PageNotFoundComponent} from './page-not-found.component';
-import {Spectator, createComponentFactory, SpectatorFactory} from '@ngneat/spectator/vitest';
 
 describe('PageNotFoundComponent', () => {
-    let spectator: Spectator<PageNotFoundComponent>;
-    const createComponent: SpectatorFactory<PageNotFoundComponent> = createComponentFactory({
-        component: PageNotFoundComponent,
-        detectChanges: false,
-        shallow: true,
+    let fixture: ComponentFixture<PageNotFoundComponent>;
+
+    beforeEach(() => {
+        fixture = render(PageNotFoundComponent);
     });
 
-    beforeEach(() => spectator = createComponent());
-
-    it('should create component', () => {
-        expect(spectator.query('div')).toHaveClass('page-not-found');
+    it('shows the grid without navigation', () => {
+        expect(query(fixture, 'grid.page-not-found__grid')).not.toBeNull();
+        expect(query(fixture, 'grid-top-navigation')).toBeNull();
+        expect(query(fixture, 'grid-footer-navigation')).toBeNull();
     });
 
-    it('does show grid', () => {
-        expect(spectator.query('div.page-not-found')).toHaveDescendant('grid.page-not-found__grid');
-    });
-
-    it('does show page found link', async () => {
-        expect(spectator.query('div.page-not-found > .page-not-found-link')).toHaveDescendant('.page-not-found-link__home-link');
-        expect(spectator.query('.page-not-found-link__home-link')).toHaveAttribute('href', '/');
+    it('links to the home page', () => {
+        expect(find(fixture, '.page-not-found-link__home-link').getAttribute('href')).toBe('/');
     });
 });

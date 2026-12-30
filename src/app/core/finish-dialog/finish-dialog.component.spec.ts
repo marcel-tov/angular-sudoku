@@ -1,12 +1,8 @@
-
-import {IFinishDialogData, FinishDialogComponent} from './finish-dialog.component';
-import {DOMSelector} from '@ngneat/spectator';
-import {Spectator, createComponentFactory, SpectatorFactory, byTextContent} from '@ngneat/spectator/vitest';
-import {
-    MatDialogModule,
-    MatDialogRef,
-    MAT_DIALOG_DATA,
-} from '@angular/material/dialog';
+import {type ComponentFixture, TestBed} from '@angular/core/testing';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {type Mock} from 'vitest';
+import {clickButton, render, textOf} from '../../../testing/component';
+import {FinishDialogComponent, IFinishDialogData} from './finish-dialog.component';
 
 describe('FinishDialogComponent', () => {
     const data: IFinishDialogData = {
@@ -14,35 +10,28 @@ describe('FinishDialogComponent', () => {
         description: 'test-description',
         icon: 'test-icon',
     };
-    let spectator: Spectator<FinishDialogComponent>;
-    const createComponent: SpectatorFactory<FinishDialogComponent> = createComponentFactory({
-        component: FinishDialogComponent,
-        imports: [
-            MatDialogModule,
-        ],
-        mocks: [
-            MatDialogRef,
-        ],
-        detectChanges: false,
-        shallow: true,
+    let fixture: ComponentFixture<FinishDialogComponent>;
+    let close: Mock;
+
+    beforeEach(() => {
+        close = vi.fn();
+        TestBed.configureTestingModule({
+            providers: [
+                {provide: MatDialogRef, useValue: {close}},
+                {provide: MAT_DIALOG_DATA, useValue: data},
+            ],
+        });
+        fixture = render(FinishDialogComponent);
     });
 
-    beforeEach(() => spectator = createComponent({
-        providers: [
-            {provide: MAT_DIALOG_DATA, useValue: data},
-        ],
-    }));
-
-    it('Does show dialog data', () => {
-        spectator.detectChanges();
-        expect(spectator.query('h1')).toContainText('test-title');
-        expect(spectator.query('mat-icon')).toContainText('test-icon');
-        expect(spectator.query('p')).toContainText('test-description');
+    it('shows the dialog data', () => {
+        expect(textOf(fixture, 'h1')).toBe('test-title');
+        expect(textOf(fixture, 'mat-icon')).toBe('test-icon');
+        expect(textOf(fixture, 'p')).toBe('test-description');
     });
 
-    it('Does return nothing on OK', () => {
-        const selector: DOMSelector = byTextContent('OK', {selector: 'button'});
-        spectator.click(selector);
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledWith();
+    it('closes without a result on OK', () => {
+        clickButton(fixture, 'OK');
+        expect(close).toHaveBeenCalledWith();
     });
 });

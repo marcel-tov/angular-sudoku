@@ -1,83 +1,55 @@
-
-import {IShareDialogData, ShareDialogComponent} from './share-dialog.component';
-import {DOMSelector} from '@ngneat/spectator';
-import {Spectator, createComponentFactory, SpectatorFactory, byTextContent} from '@ngneat/spectator/vitest';
-import {
-    MatDialogModule,
-    MatDialogRef,
-    MAT_DIALOG_DATA,
-} from '@angular/material/dialog';
-import {RouterModule} from '@angular/router';
-import {NotificationService} from '../notification/notification.service';
 import {Clipboard} from '@angular/cdk/clipboard';
+import {type ComponentFixture, TestBed} from '@angular/core/testing';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {provideRouter} from '@angular/router';
+import {type Mock} from 'vitest';
+import {clickButton, find, render, textOf} from '../../../testing/component';
+import {getEmptyGrid} from '../grid-helper/empty-row';
+import {SudokuGrid} from '../grid-helper/types';
 import {NotificationModule} from '../notification/notification.module';
-import {getEmptyRow} from '../grid-helper/empty-row';
+import {NotificationService} from '../notification/notification.service';
+import {ShareDialogComponent} from './share-dialog.component';
 
 describe('ShareDialogComponent', () => {
-    const data: IShareDialogData = {
-        grid: [
-            [1, 2, 3, 4, 5, 6, 7, 8, 9],
-            getEmptyRow(),
-            getEmptyRow(),
-            getEmptyRow(),
-            getEmptyRow(),
-            getEmptyRow(),
-            getEmptyRow(),
-            getEmptyRow(),
-            getEmptyRow(),
-        ],
-    };
-    let spectator: Spectator<ShareDialogComponent>;
-    const createComponent: SpectatorFactory<ShareDialogComponent> = createComponentFactory({
-        component: ShareDialogComponent,
-        imports: [
-            MatDialogModule,
-            RouterModule,
-        ],
-        mocks: [
-            MatDialogRef,
-            Clipboard,
-            NotificationService,
-        ],
-        overrideComponents: [
-            [
-                ShareDialogComponent,
-                {
-                    remove: {
-                        imports: [NotificationModule],
-                    },
-                },
-            ],
-        ],
-        detectChanges: false,
-        shallow: true,
-    });
+    const link: string = `${window.location.origin}/123456789${'.'.repeat(72)}`;
+    let fixture: ComponentFixture<ShareDialogComponent>;
+    let close: Mock;
+    let copy: Mock;
+    let showSuccess: Mock;
 
     beforeEach(() => {
-        spectator = createComponent({
+        close = vi.fn();
+        copy = vi.fn();
+        showSuccess = vi.fn();
+        const grid: SudokuGrid = getEmptyGrid();
+        grid[0] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+        TestBed.configureTestingModule({
             providers: [
-                {provide: MAT_DIALOG_DATA, useValue: data},
+                provideRouter([]),
+                {provide: MatDialogRef, useValue: {close}},
+                {provide: MAT_DIALOG_DATA, useValue: {grid}},
+                {provide: Clipboard, useValue: {copy}},
+                {provide: NotificationService, useValue: {showSuccess}},
             ],
         });
+        // The module would provide the real NotificationService again
+        TestBed.overrideComponent(ShareDialogComponent, {remove: {imports: [NotificationModule]}});
+        fixture = render(ShareDialogComponent);
     });
 
-    it('Does show dialog data', () => {
-        spectator.detectChanges();
-        expect(spectator.query('h1')).toContainText('Share Sudoku');
+    it('shows the title and the link', () => {
+        expect(textOf(fixture, 'h1')).toBe('Share Sudoku');
+        expect(find<HTMLInputElement>(fixture, 'input[name="link"]').value).toBe(link);
     });
 
-    it('Does return nothing on close', () => {
-        const selector: DOMSelector = byTextContent('close', {selector: 'button'});
-        spectator.click(selector);
-        expect(spectator.inject(MatDialogRef).close).toHaveBeenCalledWith();
+    it('closes without a result', () => {
+        clickButton(fixture, 'close');
+        expect(close).toHaveBeenCalledWith();
     });
 
-    it('Does copy grid string to clipboard', () => {
-        spectator.detectChanges();
-        const selector: DOMSelector = byTextContent('content_copy', {selector: 'button'});
-        spectator.click(selector);
-        expect(spectator.inject(Clipboard).copy)
-            .toHaveBeenCalledWith(`${window.location.origin}/123456789........................................................................`);
-        expect(spectator.inject(NotificationService).showSuccess).toHaveBeenCalledWith('Link copied to clipboard');
+    it('copies the link to the clipboard', () => {
+        clickButton(fixture, 'content_copy');
+        expect(copy).toHaveBeenCalledWith(link);
+        expect(showSuccess).toHaveBeenCalledWith('Link copied to clipboard');
     });
 });

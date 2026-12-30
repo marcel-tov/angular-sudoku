@@ -1,84 +1,41 @@
-import {GridTopNavigationComponent} from './grid-top-navigation.component';
-import {DOMSelector} from '@ngneat/spectator';
-import {Spectator, createComponentFactory, SpectatorFactory, byTextContent} from '@ngneat/spectator/vitest';
+import {type ComponentFixture} from '@angular/core/testing';
 import {type MockInstance} from 'vitest';
+import {clickButton, find, query, render, textOf} from '../../../testing/component';
+import {GridTopNavigationComponent} from './grid-top-navigation.component';
 
 describe('GridTopNavigationComponent', () => {
-    let spectator: Spectator<GridTopNavigationComponent>;
-    const createComponent: SpectatorFactory<GridTopNavigationComponent> = createComponentFactory({
-        component: GridTopNavigationComponent,
-        detectChanges: false,
-        shallow: true,
+    const create = (lockValues: boolean): ComponentFixture<GridTopNavigationComponent> =>
+        render(GridTopNavigationComponent, {lockValues, time: '01:23:45'});
+
+    it('shows the time', () => {
+        expect(textOf(create(true), '.grid-top-navigation__game > div')).toBe('01:23:45');
     });
 
-    it('Does show container', () => {
-        spectator = createComponent({props: {lockValues: true, time: '00:00:00'}});
-        spectator.detectChanges();
-        expect(spectator.query('div')).toHaveClass('grid-top-navigation');
+    it('shows the clear all button only when unlocked', () => {
+        expect(query(create(true), 'button[aria-label="Clear all values"]')).toBeNull();
+        expect(query(create(false), 'button[aria-label="Clear all values"]')).not.toBeNull();
     });
 
-    it('Does display time', () => {
-        spectator = createComponent({props: {lockValues: true, time: '01:23:45'}});
-        spectator.detectChanges();
-        expect(spectator.element).toHaveText('01:23:45');
+    it('shows the lock state as icon', () => {
+        expect(textOf(create(true), 'button[aria-label="Make locked fields editable"]')).toBe('lock');
+        expect(textOf(create(false), 'button[aria-label="Make locked fields editable"]')).toBe('lock_open');
     });
 
-    it('Does emit share on share button click', () => {
-        spectator = createComponent({props: {lockValues: true, time: '00:00:00'}});
-        const shareSpy: MockInstance = vi.spyOn(spectator.component.share, 'emit');
-        spectator.detectChanges();
-        const selector: DOMSelector = byTextContent('share', {selector: 'button'});
-        spectator.click(selector);
-        expect(shareSpy).toHaveBeenCalledWith();
+    it.each([
+        {icon: 'share', event: 'share'},
+        {icon: 'autorenew', event: 'create'},
+        {icon: 'clear_all', event: 'clearAll'},
+    ] as const)('emits $event', ({icon, event}: {icon: string; event: 'share' | 'create' | 'clearAll'}) => {
+        const fixture: ComponentFixture<GridTopNavigationComponent> = create(false);
+        const emit: MockInstance = vi.spyOn(fixture.componentInstance[event], 'emit');
+        clickButton(fixture, icon);
+        expect(emit).toHaveBeenCalledWith();
     });
 
-    it('Does emit create on create button click', () => {
-        spectator = createComponent({props: {lockValues: true, time: '00:00:00'}});
-        const createSpy: MockInstance = vi.spyOn(spectator.component.create, 'emit');
-        spectator.detectChanges();
-        const selector: DOMSelector = byTextContent('autorenew', {selector: 'button'});
-        spectator.click(selector);
-        expect(createSpy).toHaveBeenCalledWith();
-    });
-
-    it('Does not show clear all button when lockValues is true', () => {
-        spectator = createComponent({props: {lockValues: true, time: '00:00:00'}});
-        spectator.detectChanges();
-        expect(spectator.query('button[aria-label="Clear all values"]')).toBeNull();
-    });
-
-    it('Does show clear all button when lockValues is false', () => {
-        spectator = createComponent({props: {lockValues: false, time: '00:00:00'}});
-        spectator.detectChanges();
-        expect(spectator.query('button[aria-label="Clear all values"]')).not.toBeNull();
-    });
-
-    it('Does emit clearAll on clear all button click', () => {
-        spectator = createComponent({props: {lockValues: false, time: '00:00:00'}});
-        const clearAllSpy: MockInstance = vi.spyOn(spectator.component.clearAll, 'emit');
-        spectator.detectChanges();
-        const selector: DOMSelector = byTextContent('clear_all', {selector: 'button'});
-        spectator.click(selector);
-        expect(clearAllSpy).toHaveBeenCalledWith();
-    });
-
-    it('Does show lock icon when lockValues is true', () => {
-        spectator = createComponent({props: {lockValues: true, time: '00:00:00'}});
-        spectator.detectChanges();
-        expect(spectator.query('button[aria-label="Make locked fields editable"]')).toHaveText('lock');
-    });
-
-    it('Does show lock_open icon when lockValues is false', () => {
-        spectator = createComponent({props: {lockValues: false, time: '00:00:00'}});
-        spectator.detectChanges();
-        expect(spectator.query('button[aria-label="Make locked fields editable"]')).toHaveText('lock_open');
-    });
-
-    it('Does emit lockValuesChange on lock button click', () => {
-        spectator = createComponent({props: {lockValues: true, time: '00:00:00'}});
-        const lockSpy: MockInstance = vi.spyOn(spectator.component.lockValuesChange, 'emit');
-        spectator.detectChanges();
-        spectator.click('button[aria-label="Make locked fields editable"]');
-        expect(lockSpy).toHaveBeenCalledWith();
+    it('emits lockValuesChange', () => {
+        const fixture: ComponentFixture<GridTopNavigationComponent> = create(true);
+        const emit: MockInstance = vi.spyOn(fixture.componentInstance.lockValuesChange, 'emit');
+        find(fixture, 'button[aria-label="Make locked fields editable"]').click();
+        expect(emit).toHaveBeenCalledWith();
     });
 });
