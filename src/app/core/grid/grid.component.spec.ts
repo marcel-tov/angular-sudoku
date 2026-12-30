@@ -2,13 +2,13 @@ import {GridComponent, IOnFinishGridEvent} from './grid.component';
 import {DOMSelector} from '@ngneat/spectator';
 import {Spectator, createComponentFactory, SpectatorFactory, byTextContent} from '@ngneat/spectator/vitest';
 import {
+    MatDialog,
     MatDialogModule,
     MatDialogRef,
 } from '@angular/material/dialog';
 import {SudokuGrid} from '../grid-helper/types';
 import {getEmptyRow} from '../grid-helper/empty-row';
 import {type MockInstance} from 'vitest';
-import {FIREBASE_CONFIGURED} from '../scan-dialog/firebase-status';
 
 describe('GridComponent', () => {
     const grid: SudokuGrid = [
@@ -22,6 +22,18 @@ describe('GridComponent', () => {
         getEmptyRow(),
         getEmptyRow(),
     ];
+    // Only [8][8] is missing, the correct value is 9
+    const almostSolvedGrid: SudokuGrid = [
+        [5, 3, 4, 6, 7, 8, 9, 1, 2],
+        [6, 7, 2, 1, 9, 5, 3, 4, 8],
+        [1, 9, 8, 3, 4, 2, 5, 6, 7],
+        [8, 5, 9, 7, 6, 1, 4, 2, 3],
+        [4, 2, 6, 8, 5, 3, 7, 9, 1],
+        [7, 1, 3, 9, 2, 4, 8, 5, 6],
+        [9, 6, 1, 5, 3, 7, 2, 8, 4],
+        [2, 8, 7, 4, 1, 9, 6, 3, 5],
+        [3, 4, 5, 2, 8, 6, 1, 7, null],
+    ];
     let spectator: Spectator<GridComponent>;
     const createComponent: SpectatorFactory<GridComponent> = createComponentFactory({
         component: GridComponent,
@@ -30,9 +42,6 @@ describe('GridComponent', () => {
         ],
         mocks: [
             MatDialogRef,
-        ],
-        providers: [
-            {provide: FIREBASE_CONFIGURED, useValue: true},
         ],
         declareComponent: false,
         detectChanges: false,
@@ -89,15 +98,6 @@ describe('GridComponent', () => {
         const selector: DOMSelector = byTextContent('autorenew', {selector: 'button'});
         spectator.click(selector);
         expect(createSpy).toHaveBeenCalledWith();
-    });
-
-    it('On scan button does emit scan event', () => {
-        spectator = createComponent({props: {originalGrid: grid}});
-        const scanSpy: MockInstance = vi.spyOn(spectator.component.scan, 'emit');
-        spectator.detectChanges();
-        const selector: DOMSelector = byTextContent('photo_camera', {selector: 'button'});
-        spectator.click(selector);
-        expect(scanSpy).toHaveBeenCalledWith();
     });
 
     it('On click lock button changes lock value', () => {
@@ -158,18 +158,7 @@ describe('GridComponent', () => {
         });
 
         it('should not select a read-only cell', () => {
-            const almostCompleteGrid: SudokuGrid = [
-                [5, 3, 4, 6, 7, 8, 9, 1, 2],
-                [6, 7, 2, 1, 9, 5, 3, 4, 8],
-                [1, 9, 8, 3, 4, 2, 5, 6, 7],
-                [8, 5, 9, 7, 6, 1, 4, 2, 3],
-                [4, 2, 6, 8, 5, 3, 7, 9, 1],
-                [7, 1, 3, 9, 2, 4, 8, 5, 6],
-                [9, 6, 1, 5, 3, 7, 2, 8, 4],
-                [2, 8, 7, 4, 1, 9, 6, 3, 5],
-                [3, 4, 5, 2, 8, 6, 1, 7, null],
-            ];
-            spectator = createComponent({props: {originalGrid: almostCompleteGrid}});
+            spectator = createComponent({props: {originalGrid: almostSolvedGrid}});
             spectator.detectChanges();
             const previousRow: number | null = (spectator.component as any).selectedRowIndex();
             const previousCol: number | null = (spectator.component as any).selectedColIndex();
@@ -336,18 +325,7 @@ describe('GridComponent', () => {
         });
 
         it('should emit finish event when grid is completed with valid solution', () => {
-            const almostCompleteGrid: SudokuGrid = [
-                [5, 3, 4, 6, 7, 8, 9, 1, 2],
-                [6, 7, 2, 1, 9, 5, 3, 4, 8],
-                [1, 9, 8, 3, 4, 2, 5, 6, 7],
-                [8, 5, 9, 7, 6, 1, 4, 2, 3],
-                [4, 2, 6, 8, 5, 3, 7, 9, 1],
-                [7, 1, 3, 9, 2, 4, 8, 5, 6],
-                [9, 6, 1, 5, 3, 7, 2, 8, 4],
-                [2, 8, 7, 4, 1, 9, 6, 3, 5],
-                [3, 4, 5, 2, 8, 6, 1, 7, null],
-            ];
-            spectator = createComponent({props: {originalGrid: almostCompleteGrid}});
+            spectator = createComponent({props: {originalGrid: almostSolvedGrid}});
             spectator.detectChanges();
             const finishSpy: MockInstance = vi.spyOn(spectator.component.finish, 'emit');
             spectator.component.toogleSelectedValue(8, 8);
@@ -355,6 +333,25 @@ describe('GridComponent', () => {
             expect(finishSpy).toHaveBeenCalled();
             const emitCall: IOnFinishGridEvent = finishSpy.mock.calls[0][0];
             expect(emitCall.isGridValid).toBe(true);
+        });
+
+        it('should report a full grid with a wrong value as not solved while help is disabled', () => {
+            spectator = createComponent({props: {originalGrid: almostSolvedGrid}});
+            spectator.detectChanges();
+            const finishSpy: MockInstance = vi.spyOn(spectator.component.finish, 'emit');
+            spectator.component.toogleSelectedValue(8, 8);
+            spectator.component.onSelectValue(1);
+            expect(finishSpy).toHaveBeenCalledWith(expect.objectContaining({isGridValid: false}));
+        });
+
+        it('should keep the timer running after a wrong solution and stop it after the correct one', () => {
+            spectator = createComponent({props: {originalGrid: almostSolvedGrid}});
+            spectator.detectChanges();
+            spectator.component.toogleSelectedValue(8, 8);
+            spectator.component.onSelectValue(1);
+            expect((spectator.component as any).timerSubscription).not.toBeNull();
+            spectator.component.onSelectValue(9);
+            expect((spectator.component as any).timerSubscription).toBeNull();
         });
 
         it('should update affected nominee values when positive value is selected', () => {
@@ -376,6 +373,16 @@ describe('GridComponent', () => {
             spectator.component.clearAllValues();
             const clearedGrid: SudokuGrid = (spectator.component as any).grid();
             expect(clearedGrid.every((row: Array<number | null>) => row.every((cell: number | null) => cell === null))).toBe(true);
+        });
+
+        it('should clear all nominee values', () => {
+            spectator = createComponent({props: {originalGrid: grid}});
+            spectator.detectChanges();
+            spectator.component.toogleSelectedValue(0, 0);
+            spectator.component.showNominees.set(true);
+            spectator.component.onSelectValue(5);
+            spectator.component.clearAllValues();
+            expect((spectator.component as any).gridNomineeValues()[0][0]).toEqual(getEmptyRow());
         });
     });
 
@@ -404,6 +411,27 @@ describe('GridComponent', () => {
             spectator.component.onSelectValue(5);
             (spectator.component as any).onKeydown({key: 'Delete'} as KeyboardEvent);
             expect((spectator.component as any).grid()[0][0]).toBeNull();
+        });
+
+        it.each(['ctrlKey', 'metaKey', 'altKey'])('should ignore number keys combined with %s', (modifier: string) => {
+            spectator = createComponent({props: {originalGrid: grid}});
+            spectator.detectChanges();
+            spectator.component.toogleSelectedValue(0, 0);
+            window.dispatchEvent(new KeyboardEvent('keydown', {key: '5', [modifier]: true}));
+            expect((spectator.component as any).grid()[0][0]).toBeNull();
+        });
+
+        it('should ignore keys while a dialog is open', () => {
+            spectator = createComponent({props: {originalGrid: grid}});
+            spectator.detectChanges();
+            spectator.component.toogleSelectedValue(0, 0);
+            const openDialogs: MockInstance = vi.spyOn(spectator.inject(MatDialog), 'openDialogs', 'get')
+                .mockReturnValue([{} as MatDialogRef<unknown>]);
+            window.dispatchEvent(new KeyboardEvent('keydown', {key: '5'}));
+            expect((spectator.component as any).grid()[0][0]).toBeNull();
+            openDialogs.mockReturnValue([]);
+            window.dispatchEvent(new KeyboardEvent('keydown', {key: '5'}));
+            expect((spectator.component as any).grid()[0][0]).toBe(5);
         });
 
         it('should ignore keys outside 1-9', () => {

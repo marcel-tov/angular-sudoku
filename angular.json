@@ -122,8 +122,7 @@
               "src/**/*.spec.ts",
               "src/**/*.cy.ts",
               "src/main.ts",
-              "src/environments/**",
-              "src/app/core/scan-dialog/**"
+              "src/environments/**"
             ],
             "coverageThresholds": {
               "branches": 90,

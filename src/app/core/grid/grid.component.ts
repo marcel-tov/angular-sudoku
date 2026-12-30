@@ -14,10 +14,12 @@ import {
     output,
     signal,
 } from '@angular/core';
+import {MatDialog} from '@angular/material/dialog';
 import {Subscription, timer} from 'rxjs';
 import {GridValueComponent} from '../grid-value/grid-value.component';
 import {SudokuGrid, SudokuRow, SudokuValue} from '../grid-helper/types';
 import {getEmptyGrid, getEmptyRow} from '../grid-helper/empty-row';
+import {isGridSolved} from '../grid-helper/is-grid-solved';
 import {isValueValid} from '../grid-helper/is-value-valid';
 import {solveSudoku} from '../grid-helper/solve-sudoku';
 import {GridTopNavigationComponent} from '../grid-top-navigation/grid-top-navigation.component';
@@ -44,7 +46,6 @@ class GridComponent {
     // Outputs
     public readonly share: OutputEmitterRef<SudokuGrid> = output<SudokuGrid>();
     public readonly create: OutputEmitterRef<void> = output<void>();
-    public readonly scan: OutputEmitterRef<void> = output<void>();
     public readonly finish: OutputEmitterRef<IOnFinishGridEvent> = output<IOnFinishGridEvent>();
 
     // Public state (accessed from template)
@@ -76,6 +77,7 @@ class GridComponent {
     private readonly time: WritableSignal<number> = signal(0);
     private timerSubscription: Subscription | null = null;
     private readonly destroyRef: DestroyRef = inject(DestroyRef);
+    private readonly dialog: MatDialog = inject(MatDialog);
 
     constructor() {
         // Replaces ngOnChanges: re-runs whenever originalGrid input changes
@@ -235,19 +237,18 @@ class GridComponent {
         this.create.emit();
     }
 
-    public onScanGrid(): void {
-        this.scan.emit();
-    }
-
     public clearAllValues(): void {
         this.grid.set(getEmptyGrid());
+        this.clearNominees();
     }
 
-    /**
-     * @deprecated https://developer.mozilla.org/de/docs/Web/API/KeyboardEvent/keyCode
-     */
     @HostListener('window:keydown', ['$event'])
     protected onKeydown(event: KeyboardEvent): void {
+        // Leave browser shortcuts (e.g. Ctrl+1) and input inside dialogs alone
+        if (event.ctrlKey || event.metaKey || event.altKey || this.dialog.openDialogs.length > 0) {
+            return;
+        }
+
         const value: number = Number(event.key);
         if (value > 0 && value <= 9) {
             this.onSelectValue(value as SudokuValue);
@@ -259,12 +260,7 @@ class GridComponent {
     }
 
     private initalizeGrid(): void {
-        this.gridNomineeValues.set(
-            Array.from({length: 9}, () =>
-                Array.from({length: 9}, () => getEmptyRow()),
-            ),
-        );
-
+        this.clearNominees();
         this.selectedRowIndex.set(null);
         this.selectedColIndex.set(null);
         this.showNominees.set(false);
@@ -275,6 +271,14 @@ class GridComponent {
         this.timerSubscription = timer(0, 1000).subscribe(() => {
             this.time.update((t: number) => t + 1);
         });
+    }
+
+    private clearNominees(): void {
+        this.gridNomineeValues.set(
+            Array.from({length: 9}, () =>
+                Array.from({length: 9}, () => getEmptyRow()),
+            ),
+        );
     }
 
     private onValueChange(row: number, col: number, value: SudokuValue): void {
@@ -341,16 +345,12 @@ class GridComponent {
     }
 
     private onFinishGrid(): void {
-        this.cancelTimer();
-
         const grid: SudokuGrid = this.grid();
-        let isGridValid: boolean = true;
-        for (let row: number = 0; row < 9; row++) {
-            for (let col: number = 0; col < 9; col++) {
-                if (this.isValueErroneous(row, col, grid[row][col])) {
-                    isGridValid = false;
-                }
-            }
+        const isGridValid: boolean = isGridSolved(grid);
+
+        // A wrong solution can still be corrected, so the time keeps running
+        if (isGridValid) {
+            this.cancelTimer();
         }
 
         this.finish.emit({
