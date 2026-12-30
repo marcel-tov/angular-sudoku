@@ -228,6 +228,16 @@ describe('GameStore', () => {
             expect(game.time()).toBe(1);
         });
 
+        it('pauses while the page is in the background', () => {
+            const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+            vi.advanceTimersByTime(5000);
+            expect(game.time()).toBe(0);
+            hidden.mockReturnValue(false);
+            vi.advanceTimersByTime(2000);
+            expect(game.time()).toBe(2);
+            hidden.mockRestore();
+        });
+
         it('stops when the store is destroyed', () => {
             TestBed.resetTestingModule();
             expect(vi.getTimerCount()).toBe(0);

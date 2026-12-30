@@ -10,6 +10,7 @@ export interface IFinishDialogData {
     time: number;
 }
 
+/** Closes with true if the player wants to start a new game. */
 @Component({
     selector: 'finish-dialog',
     templateUrl: './finish-dialog.component.html',

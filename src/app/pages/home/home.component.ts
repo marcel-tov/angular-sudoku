@@ -57,12 +57,10 @@ export class HomeComponent {
     }
 
     protected enter(value: SudokuValue): void {
+        const values = this.game.values();
         this.game.enter(value);
-        if (this.game.isFull() && this.game.isLocked()) {
-            this.dialog.open<FinishDialogComponent, IFinishDialogData>(
-                FinishDialogComponent,
-                {data: {isSolved: this.game.isSolved(), time: this.game.time()}},
-            );
+        if (this.game.values() !== values && this.game.isFull() && this.game.isLocked()) {
+            this.openFinishDialog();
         }
     }
 
@@ -110,6 +108,17 @@ export class HomeComponent {
             event.preventDefault();
             this.gridComponent().focusCell(this.game.moveSelection(direction));
         }
+    }
+
+    private openFinishDialog(): void {
+        const data = {isSolved: this.game.isSolved(), time: this.game.time()};
+        this.dialog.open<FinishDialogComponent, IFinishDialogData, boolean>(FinishDialogComponent, {data})
+            .afterClosed()
+            .subscribe(isNewGame => {
+                if (isNewGame) {
+                    this.openCreationDialog();
+                }
+            });
     }
 
     /** Otherwise a reload would open the puzzle of the share link instead of the current game. */

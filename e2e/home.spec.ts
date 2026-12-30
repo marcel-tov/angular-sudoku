@@ -219,6 +219,16 @@ test.describe('finishing the puzzle', () => {
         await expect(sudoku.dialog).toContainText('Skrrr skrrr');
     });
 
+    test('leads to a new game after the correct solution', async ({page}) => {
+        await sudoku.enterValue(9);
+        await sudoku.dialog.getByRole('button', {name: 'New game'}).click();
+        await expect(sudoku.dialog).toContainText('Level of difficulty');
+        await sudoku.dialog.getByRole('button', {name: 'Medium'}).click();
+        await expect(sudoku.dialog).toHaveCount(0);
+        await expect(page).toHaveURL('/');
+        await expect(sudoku.button('Undo')).toBeDisabled();
+    });
+
     test('reports a wrong solution and lets the player correct it', async ({page}) => {
         await sudoku.enterValue(1);
         await expect(sudoku.dialog).toContainText('Dang');
