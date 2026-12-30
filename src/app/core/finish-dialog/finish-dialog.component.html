@@ -4,5 +4,8 @@
   <app-icon [name]="isSolved ? 'sentimentVerySatisfied' : 'sentimentDissatisfied'"></app-icon>
 </div>
 <div mat-dialog-actions align="end">
-  <button mat-raised-button color="primary" type="button" mat-dialog-close>OK</button>
+  <button mat-button type="button" mat-dialog-close>OK</button>
+  @if (isSolved) {
+    <button mat-raised-button type="button" [mat-dialog-close]="true" cdkFocusInitial>New game</button>
+  }
 </div>

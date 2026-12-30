@@ -187,6 +187,24 @@ describe('HomeComponent', () => {
         expect(open).toHaveBeenCalledWith(FinishDialogComponent, {data: {isSolved, time: 0}});
     });
 
+    it('does not open the finish dialog again if nothing changes', () => {
+        create(ALMOST_SOLVED);
+        selectCell(80);
+        press('1');
+        press('1');
+        selectCell(0);
+        press('1');
+        expect(open).toHaveBeenCalledTimes(1);
+    });
+
+    it('leads from the finish dialog to a new game', () => {
+        create(ALMOST_SOLVED);
+        selectCell(80);
+        open.mockReturnValueOnce({afterClosed: () => of(true)});
+        press('9');
+        expect(open).toHaveBeenLastCalledWith(CreationDialogComponent);
+    });
+
     it('shares the puzzle without the entered values', () => {
         create(PUZZLE);
         selectCell(2);

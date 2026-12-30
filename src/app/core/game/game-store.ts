@@ -59,7 +59,7 @@ export class GameStore {
     /** Whether entered digits are notes instead of values. */
     public readonly isNotesMode = this._isNotesMode.asReadonly();
     public readonly isHelpEnabled = this._isHelpEnabled.asReadonly();
-    /** Elapsed time in seconds. */
+    /** Elapsed time in seconds. It pauses while the page is in the background. */
     public readonly time = this._time.asReadonly();
     public readonly canUndo = computed(() => this.history().length > 0);
     public readonly isFull = computed(() => !this._values().includes(null));
@@ -184,7 +184,8 @@ export class GameStore {
 
         clearInterval(this.timer);
         this.timer = setInterval(() => {
-            if (this._isLocked() && !this.isSolved()) {
+            // document.hidden: the page is in the background or the phone is locked
+            if (this._isLocked() && !this.isSolved() && !document.hidden) {
                 this._time.update(seconds => seconds + 1);
                 this.save();
             }
