@@ -1,3 +1,9 @@
+# [1.19.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.18.0...v1.19.0) (2026-12-30)
+
+### Features
+
+* make the app installable and playable offline ([#164](https://github.com/marcel-tov/angular-sudoku/issues/164)) ([bed130c](https://github.com/marcel-tov/angular-sudoku/commit/bed130c8070aa4c9162eef1feac61348506df02a))
+
 # [1.18.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.17.1...v1.18.0) (2026-12-30)
 
 ### Features
