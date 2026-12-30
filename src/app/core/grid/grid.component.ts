@@ -1,5 +1,10 @@
 import {
-    Component, ElementRef, computed, inject, input, output,
+    Component,
+    ElementRef,
+    computed,
+    inject,
+    input,
+    output,
 } from '@angular/core';
 import {ICell} from '../game/game-store';
 import {DIGITS} from '../sudoku/grid';

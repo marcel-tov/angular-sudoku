@@ -22,7 +22,7 @@
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background: var(--secondary-color-light);
+      background: var(--highlight-color);
     }
 
     &:disabled {
@@ -37,7 +37,7 @@
 
     &[aria-pressed='true'] {
       border-color: transparent;
-      background: var(--secondary-color);
+      background: var(--selected-color);
     }
   }
 }

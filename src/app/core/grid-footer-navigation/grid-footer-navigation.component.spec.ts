@@ -5,7 +5,11 @@ import {GridFooterNavigationComponent} from './grid-footer-navigation.component'
 describe('GridFooterNavigationComponent', () => {
     const create = (inputs: Record<string, unknown> = {}): ComponentFixture<GridFooterNavigationComponent> =>
         render(GridFooterNavigationComponent, {
-            canUndo: true, isNotesMode: false, isHelpEnabled: false, remaining: Array(9).fill(9), ...inputs,
+            canUndo: true,
+            isNotesMode: false,
+            isHelpEnabled: false,
+            remaining: Array(9).fill(9),
+            ...inputs,
         });
 
     it('enables undo only if there is something to undo', () => {

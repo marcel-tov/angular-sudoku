@@ -1,13 +1,9 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "cli": {
-    "analytics": false,
-    "schematicCollections": [
-      "@schematics/angular"
-    ]
+    "analytics": false
   },
   "version": 1,
-  "newProjectRoot": "projects",
   "projects": {
     "angular-sudoku": {
       "root": "",
@@ -26,8 +22,7 @@
             "outputPath": "dist",
             "index": "src/index.html",
             "browser": "src/main.ts",
-            "polyfills": [],
-            "tsConfig": "src/tsconfig.app.json",
+            "tsConfig": "tsconfig.json",
             "assets": [
               {
                 "glob": "favicon.ico",
@@ -44,21 +39,16 @@
               "@fontsource/roboto/latin-400.css",
               "@fontsource/roboto/latin-500.css",
               "src/styles/styles.scss"
-            ],
-            "scripts": [],
-            "allowedCommonJsDependencies": []
+            ]
           },
           "configurations": {
             "production": {
-              "optimization": true,
               "outputHashing": "all",
-              "sourceMap": false,
-              "extractLicenses": true,
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "500kB",
+                  "maximumError": "700kB"
                 }
               ]
             },
@@ -82,17 +72,11 @@
           },
           "defaultConfiguration": "development"
         },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n",
-          "options": {
-            "buildTarget": "angular-sudoku:build"
-          }
-        },
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
             "buildTarget": "angular-sudoku:build:development",
-            "tsConfig": "tsconfig.spec.json",
+            "tsConfig": "tsconfig.json",
             "runner": "vitest",
             "include": ["src/**/*.spec.ts"],
             "coverage": true,
