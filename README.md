@@ -4,7 +4,7 @@ A Sudoku game built with Angular and Angular Material.
 
 ## Tech Stack
 
-- **Angular 21** — framework
+- **Angular 22** — framework
 - **Angular Material** — UI components (Material Design 3 theming)
 - **Vitest** — unit & component testing (via the `@angular/build:unit-test` builder)
 - **Playwright** — end-to-end testing in Chromium, Firefox and mobile browsers, with accessibility checks by **axe**
@@ -15,7 +15,7 @@ A Sudoku game built with Angular and Angular Material.
 
 ## Prerequisites
 
-- Node.js (check `.nvmrc` or `engines` field if present)
+- Node.js in the version from `.nvmrc`
 - npm
 
 ## Installation
@@ -108,6 +108,5 @@ src/
 │   ├── pages/        # routed page components
 │   └── app.module.ts
 ├── assets/
-├── environments/
 └── styles/
 ```

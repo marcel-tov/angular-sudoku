@@ -4,7 +4,44 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    open-pull-requests-limit: 10
     labels:
       - dependencies
-      - angular
+    groups:
+      angular:
+        patterns:
+          - "@angular/*"
+          - "angular-eslint"
+          - "typescript"
+      lint:
+        patterns:
+          - "*eslint*"
+          - "globals"
+          - "html-validate*"
+          - "stylelint*"
+        exclude-patterns:
+          - "angular-eslint"
+      test:
+        patterns:
+          - "@axe-core/*"
+          - "@playwright/*"
+          - "@vitest/coverage-v8"
+          - "jsdom"
+          - "vitest"
+      release:
+        patterns:
+          - "@semantic-release/*"
+          - "semantic-release"
+    ignore:
+      # Angular 22 requires TypeScript 6.0. Remove this once Angular supports a newer version.
+      - dependency-name: "typescript"
+        versions: [">=6.1"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels:
+      - dependencies
+    groups:
+      github-actions:
+        patterns:
+          - "*"

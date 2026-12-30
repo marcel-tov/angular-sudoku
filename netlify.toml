@@ -5,8 +5,3 @@
 [build]
     command = "npm run lint && npm run test:ci && npm run build"
     publish = "dist/browser"
-
-[build.environment]
-    # Match the install flag used by the GitHub Actions workflow
-    # (some peer-dep ranges in this project don't satisfy strict resolution).
-    NPM_FLAGS = "--legacy-peer-deps"
