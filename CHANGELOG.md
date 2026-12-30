@@ -1,3 +1,9 @@
+## [1.17.1](https://github.com/marcel-tov/angular-sudoku/compare/v1.17.0...v1.17.1) (2026-12-30)
+
+### Bug Fixes
+
+* follow the system theme, create github releases and clean up the config ([#162](https://github.com/marcel-tov/angular-sudoku/issues/162)) ([f50ee6a](https://github.com/marcel-tov/angular-sudoku/commit/f50ee6ae6b4637365150bd7b9d30fdbacb5c0c0c))
+
 # [1.17.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.16.0...v1.17.0) (2026-12-30)
 
 ### Features
