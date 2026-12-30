@@ -1,3 +1,10 @@
+## [1.15.1](https://github.com/marcel-tov/angular-sudoku/compare/v1.15.0...v1.15.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* validate the solution without help and remove scan feature ([#155](https://github.com/marcel-tov/angular-sudoku/issues/155)) ([7e9f989](https://github.com/marcel-tov/angular-sudoku/commit/7e9f989b88063a23f381ac1cb742409af4182e60))
+
 # [1.15.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.14.0...v1.15.0) (2026-10-23)
 
 

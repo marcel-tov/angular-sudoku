@@ -4,5 +4,5 @@
 
 export const environment: {production: boolean; version: string} = {
     production: false,
-    version: '1.15.0',
+    version: '1.15.1',
 };
