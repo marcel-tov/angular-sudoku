@@ -1,4 +1,14 @@
-import {EMPTY_GRID, PEERS, parseGrid, serializeGrid} from './grid';
+import {CELL_INDICES, EMPTY_GRID, PEERS, UNITS, parseGrid, serializeGrid} from './grid';
+
+describe('UNITS', () => {
+    it('contains every cell once per row, column and square', () => {
+        expect(UNITS.all).toHaveLength(27);
+        for (const units of [UNITS.rows, UNITS.columns, UNITS.squares]) {
+            expect(units.flat().sort((a, b) => a - b)).toEqual(CELL_INDICES);
+        }
+        expect(UNITS.squares[4]).toEqual([30, 31, 32, 39, 40, 41, 48, 49, 50]);
+    });
+});
 
 describe('PEERS', () => {
     it('contains 20 other cells for every cell', () => {

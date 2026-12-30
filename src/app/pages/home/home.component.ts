@@ -9,7 +9,7 @@ import {GridFooterNavigationComponent} from '../../core/grid-footer-navigation/g
 import {GridTopNavigationComponent} from '../../core/grid-top-navigation/grid-top-navigation.component';
 import {GridComponent} from '../../core/grid/grid.component';
 import {IShareDialogData, ShareDialogComponent} from '../../core/share-dialog/share-dialog.component';
-import {Difficulty, generateSudoku} from '../../core/sudoku/generator';
+import {generateSudoku} from '../../core/sudoku/generator';
 import {DIGITS, SudokuGrid, SudokuValue, parseGrid} from '../../core/sudoku/grid';
 
 const ARROW_KEYS: Partial<Record<string, Direction>> = {
@@ -52,7 +52,11 @@ export class HomeComponent {
         }
 
         if (!this.game.resume(puzzle)) {
-            this.game.start(puzzle ?? generateSudoku('Medium'));
+            if (puzzle) {
+                this.game.start(puzzle);
+            } else {
+                void generateSudoku('Medium').then(randomPuzzle => this.game.start(randomPuzzle));
+            }
         }
     }
 
@@ -74,11 +78,11 @@ export class HomeComponent {
     }
 
     protected openCreationDialog(): void {
-        this.dialog.open<CreationDialogComponent, void, Difficulty>(CreationDialogComponent)
+        this.dialog.open<CreationDialogComponent, void, SudokuGrid>(CreationDialogComponent)
             .afterClosed()
-            .subscribe(difficulty => {
-                if (difficulty) {
-                    this.startGame(generateSudoku(difficulty));
+            .subscribe(puzzle => {
+                if (puzzle) {
+                    this.startGame(puzzle);
                 }
             });
     }

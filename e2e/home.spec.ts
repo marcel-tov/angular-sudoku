@@ -112,7 +112,7 @@ test.describe('saved game', () => {
         const sudoku: SudokuPage = new SudokuPage(page);
         await sudoku.open(NEARLY_SOLVED_PUZZLE);
         await sudoku.button('New game').click();
-        await sudoku.dialog.getByRole('button', {name: 'Hard'}).click();
+        await sudoku.dialog.getByRole('button', {name: /^Hard/}).click();
         await expect(page).toHaveURL('/');
         const puzzle: Array<string> = await sudoku.cells.allInnerTexts();
         await page.reload();
@@ -223,7 +223,7 @@ test.describe('finishing the puzzle', () => {
         await sudoku.enterValue(9);
         await sudoku.dialog.getByRole('button', {name: 'New game'}).click();
         await expect(sudoku.dialog).toContainText('Level of difficulty');
-        await sudoku.dialog.getByRole('button', {name: 'Medium'}).click();
+        await sudoku.dialog.getByRole('button', {name: /^Medium/}).click();
         await expect(sudoku.dialog).toHaveCount(0);
         await expect(page).toHaveURL('/');
         await expect(sudoku.button('Undo')).toBeDisabled();
@@ -253,7 +253,7 @@ test.describe('dialogs', () => {
     test('starts a new game with the chosen difficulty', async () => {
         await sudoku.button('New game').click();
         await expect(sudoku.dialog).toContainText('Level of difficulty');
-        await sudoku.dialog.getByRole('button', {name: 'Easy', exact: true}).click();
+        await sudoku.dialog.getByRole('button', {name: /^Easy/}).click();
         await expect(sudoku.dialog).toHaveCount(0);
         await expect(sudoku.page.locator('.cell__value').first()).toBeVisible();
     });

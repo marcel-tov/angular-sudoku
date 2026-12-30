@@ -1,0 +1,54 @@
+.difficulties {
+  display: grid;
+  gap: 8px;
+}
+
+.difficulty {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--prefilled-color);
+  color: var(--font-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--highlight-color);
+  }
+
+  &:active {
+    background: var(--selected-color);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--focus-color);
+    outline-offset: -3px;
+  }
+
+  &__label,
+  &__description {
+    display: block;
+  }
+
+  &__label {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  &__description {
+    color: var(--light-font-color);
+    font-size: 0.875rem;
+  }
+}
+
+// Phone in landscape: otherwise the last levels would be hidden below the edge
+@media (orientation: landscape) and (max-height: 600px) {
+  .difficulties {
+    grid-template-columns: 1fr 1fr;
+  }
+}

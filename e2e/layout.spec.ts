@@ -33,6 +33,18 @@ for (const {name, width, height} of SCREENS) {
     });
 }
 
+for (const {name, width, height} of SCREENS) {
+    test(`all difficulties are visible on a ${name} (${width}×${height})`, async ({page}) => {
+        await page.setViewportSize({width, height});
+        const sudoku = new SudokuPage(page);
+        await sudoku.open(PUZZLE);
+        await sudoku.button('New game').click();
+        for (const level of ['Very easy', 'Easy', 'Medium', 'Hard', 'Expert']) {
+            await expect(sudoku.dialog.getByRole('button', {name: new RegExp(`^${level}`)})).toBeInViewport({ratio: 1});
+        }
+    });
+}
+
 test('loads nothing from other servers', async ({page, baseURL}) => {
     const external: Array<string> = [];
     page.on('request', request => {
