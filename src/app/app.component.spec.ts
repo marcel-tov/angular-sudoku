@@ -17,7 +17,7 @@ describe('AppComponent', () => {
     });
 
     it('contains the router outlet', () => {
-        expect(query(fixture, 'div.app > router-outlet')).not.toBeNull();
+        expect(query(fixture, 'main > router-outlet')).not.toBeNull();
     });
 
     it('toggles the theme', () => {

@@ -1,14 +1,34 @@
-<div class="grid">
+<div class="grid" role="group" aria-label="Sudoku grid">
   @for (cell of cells(); track $index) {
-    <div
-      class="grid__value-wrapper"
-      [class.grid__value-wrapper--group-top]="$index % 27 < 9"
-      [class.grid__value-wrapper--group-end]="$index % 3 === 0"
-      [class.grid__value-wrapper--grid-bottom]="$index >= 72"
-      [class.grid__value-wrapper--grid-end]="$index % 9 === 8"
+    <button
+      type="button"
+      class="cell"
+      [class.cell--group-top]="$index % 27 < 9"
+      [class.cell--group-start]="$index % 3 === 0"
+      [class.cell--grid-bottom]="$index >= 72"
+      [class.cell--grid-end]="$index % 9 === 8"
+      [class.cell--readonly]="cell.isReadOnly"
+      [class.cell--peer]="cell.isPeer"
+      [class.cell--same-value]="cell.isSameValue"
+      [class.cell--selected]="cell.isSelected"
+      [class.cell--notes-mode]="cell.isSelectedForNotes"
+      [class.cell--success]="cell.status === 'success'"
+      [class.cell--error]="cell.status === 'error'"
+      [attr.aria-label]="labelOf(cell, $index)"
+      [attr.aria-pressed]="cell.isSelected"
+      [tabindex]="$index === tabStop() ? 0 : -1"
       (click)="selectCell.emit($index)"
     >
-      <grid-value [cell]="cell"></grid-value>
-    </div>
+      @if (cell.value !== null) {
+        <span class="cell__value">{{ cell.value }}</span>
+      } @else {
+        <span class="cell__notes" aria-hidden="true">
+          @for (digit of digits; track digit) {
+            <!-- The space separates the notes like in the label of the cell -->
+            <span class="cell__note">{{ cell.notes.includes(digit) ? digit + ' ' : '' }}</span>
+          }
+        </span>
+      }
+    </button>
   }
 </div>

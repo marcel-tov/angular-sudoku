@@ -20,6 +20,7 @@ export class PageNotFoundComponent {
             isSelected: false,
             isSelectedForNotes: false,
             isPeer: false,
+            isSameValue: false,
             isReadOnly: value !== null,
             status: null,
         };

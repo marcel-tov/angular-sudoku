@@ -5,8 +5,6 @@ import {NEARLY_SOLVED_PUZZLE, PUZZLE, SudokuPage} from './sudoku-page';
 interface IScene {
     name: string;
     open: (sudoku: SudokuPage) => Promise<void>;
-    /** Rules that are violated today. Fix the violation, then remove it here: the test fails for stale entries, too. */
-    knownViolations: Array<string>;
 }
 
 const SCENES: Array<IScene> = [
@@ -16,27 +14,46 @@ const SCENES: Array<IScene> = [
             await sudoku.open(PUZZLE);
             await sudoku.selectCell(2);
             await sudoku.enterValue(4);
+            await sudoku.selectCell(3);
+            await sudoku.enterValue(8);
+            await sudoku.selectCell(5);
+            await sudoku.toggleNotes();
+            await sudoku.enterValue(4);
+            await sudoku.enterValue(8);
             await sudoku.enableHelp();
         },
-        knownViolations: ['label-content-name-mismatch', 'landmark-one-main', 'meta-viewport', 'page-has-heading-one', 'region'],
+    },
+    {
+        name: 'highlighted digits',
+        open: async (sudoku: SudokuPage): Promise<void> => {
+            await sudoku.open(PUZZLE);
+            await sudoku.selectCell(2);
+            await sudoku.enterValue(4);
+            await sudoku.selectCell(36);
+        },
+    },
+    {
+        name: 'edit mode',
+        open: async (sudoku: SudokuPage): Promise<void> => {
+            await sudoku.open(PUZZLE);
+            await sudoku.button('Edit puzzle').click();
+        },
     },
     {
         name: 'new game dialog',
         open: async (sudoku: SudokuPage): Promise<void> => {
             await sudoku.open(PUZZLE);
-            await sudoku.button('Start a new game').click();
+            await sudoku.button('New game').click();
             await expect(sudoku.dialog).toBeVisible();
         },
-        knownViolations: ['meta-viewport'],
     },
     {
         name: 'share dialog',
         open: async (sudoku: SudokuPage): Promise<void> => {
             await sudoku.open(PUZZLE);
-            await sudoku.button('Share sudoku by url').click();
+            await sudoku.button('Share puzzle').click();
             await expect(sudoku.dialog).toBeVisible();
         },
-        knownViolations: ['meta-viewport'],
     },
     {
         name: 'finish dialog',
@@ -46,7 +63,6 @@ const SCENES: Array<IScene> = [
             await sudoku.enterValue(9);
             await expect(sudoku.dialog).toBeVisible();
         },
-        knownViolations: ['meta-viewport'],
     },
     {
         name: '404 page',
@@ -54,7 +70,6 @@ const SCENES: Array<IScene> = [
             await sudoku.page.goto('/foo/bar');
             await expect(sudoku.cells).toHaveCount(81);
         },
-        knownViolations: ['color-contrast', 'landmark-one-main', 'meta-viewport', 'page-has-heading-one', 'region'],
     },
 ];
 
@@ -68,10 +83,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.describe(`accessibility in ${colorScheme} mode`, () => {
         test.use({colorScheme});
 
-        for (const {name, open, knownViolations} of SCENES) {
+        for (const {name, open} of SCENES) {
             test(name, async ({page}) => {
                 await open(new SudokuPage(page));
-                expect(await violatedRules(page)).toEqual(knownViolations);
+                expect(await violatedRules(page)).toEqual([]);
             });
         }
     });

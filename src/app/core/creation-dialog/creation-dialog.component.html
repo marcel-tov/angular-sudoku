@@ -1,13 +1,13 @@
 <h1 mat-dialog-title>Level of difficulty</h1>
 <div mat-dialog-content>
   <div>
-    @for (difficulty of difficulties; track difficulty) {
+    @for (difficulty of difficulties; track difficulty.value) {
       <button
         mat-button
         color="primary"
         type="button"
-        [mat-dialog-close]="difficulty"
-      >{{difficulty}}</button>
+        [mat-dialog-close]="difficulty.value"
+      >{{ difficulty.label }}</button>
     }
   </div>
 </div>

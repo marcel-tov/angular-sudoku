@@ -46,13 +46,10 @@
               }
             ],
             "styles": [
+              "@fontsource/roboto/latin-400.css",
+              "@fontsource/roboto/latin-500.css",
               "src/styles/styles.scss"
             ],
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "src/styles/"
-              ]
-            },
             "scripts": [],
             "allowedCommonJsDependencies": []
           },

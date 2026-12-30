@@ -5,7 +5,7 @@ A Sudoku game built with Angular and Angular Material.
 ## Tech Stack
 
 - **Angular 22** — framework
-- **Angular Material** — UI components (Material Design 3 theming)
+- **Angular Material** — dialogs, tooltips and theming (Material Design 3)
 - **Vitest** — unit & component testing (via the `@angular/build:unit-test` builder)
 - **Playwright** — end-to-end testing in Chromium, Firefox and mobile browsers, with accessibility checks by **axe**
 - **ESLint** — linting (with Angular, TypeScript, and Vitest plugins)
@@ -65,7 +65,7 @@ npm run e2e -- --ui                     # interactive test runner
 
 The projects are `chromium`, `firefox`, `mobile-chrome` (Pixel 7) and `mobile-safari` (iPhone 15). Playwright starts the dev server itself, or reuses one that is already running on port 4200.
 
-`e2e/accessibility.spec.ts` checks every page and dialog with axe in light and dark mode. Violations that are not fixed yet are listed there as `knownViolations`; the test fails for new violations and for entries that are no longer needed.
+`e2e/accessibility.spec.ts` checks every page and dialog with axe in light and dark mode.
 
 ## Linting & Formatting
 

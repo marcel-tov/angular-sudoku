@@ -1,0 +1,59 @@
+:host {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.key {
+  position: relative;
+  display: grid;
+  place-content: center;
+  min-width: 0;
+  height: clamp(48px, 8dvh, 68px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--primary-color);
+  color: var(--font-color);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--secondary-color-light);
+  }
+
+  &:active {
+    background: var(--secondary-color);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--focus-color);
+    outline-offset: 2px;
+  }
+
+  &--done {
+    background: none;
+    color: var(--light-font-color);
+  }
+
+  &__digit {
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  &__remaining {
+    position: absolute;
+    right: 8px;
+    bottom: 5px;
+    color: var(--light-font-color);
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .key {
+    height: 44px;
+  }
+}

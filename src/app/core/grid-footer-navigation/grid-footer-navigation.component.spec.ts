@@ -1,51 +1,51 @@
 import {type ComponentFixture} from '@angular/core/testing';
-import {type MockInstance} from 'vitest';
-import {clickButton, find, render, textOf} from '../../../testing/component';
+import {clickButton, find, render} from '../../../testing/component';
 import {GridFooterNavigationComponent} from './grid-footer-navigation.component';
 
 describe('GridFooterNavigationComponent', () => {
-    const create = (hasSelectedValue: boolean = false): ComponentFixture<GridFooterNavigationComponent> =>
-        render(GridFooterNavigationComponent, {hasSelectedValue, showNominees: false, isHelpEnabled: false});
-    const deleteButton: string = 'button[aria-label="Delete a selected value"]';
+    const create = (inputs: Record<string, unknown> = {}): ComponentFixture<GridFooterNavigationComponent> =>
+        render(GridFooterNavigationComponent, {
+            canUndo: true, isNotesMode: false, isHelpEnabled: false, remaining: Array(9).fill(9), ...inputs,
+        });
 
-    it('shows all controls', () => {
-        const fixture: ComponentFixture<GridFooterNavigationComponent> = create();
-        expect(textOf(fixture, deleteButton)).toBe('Delete number');
-        expect(textOf(fixture, 'button[aria-label="Toggle field edit nominees"]')).toBe('Nominees');
-        expect(textOf(fixture, 'mat-slide-toggle')).toBe('Help');
-        expect(textOf(fixture, 'nominee-values')).toBe('123456789');
+    it('enables undo only if there is something to undo', () => {
+        const isDisabled = (canUndo: boolean): boolean => find<HTMLButtonElement>(create({canUndo}), 'button').disabled;
+        expect(isDisabled(false)).toBe(true);
+        expect(isDisabled(true)).toBe(false);
     });
 
-    it('enables the delete button only with a selected value', () => {
-        expect(find<HTMLButtonElement>(create(false), deleteButton).disabled).toBe(true);
-        expect(find<HTMLButtonElement>(create(true), deleteButton).disabled).toBe(false);
+    it('shows whether the notes mode is active', () => {
+        const isPressed = (isNotesMode: boolean): string | null =>
+            find(create({isNotesMode}), 'button[aria-pressed]').getAttribute('aria-pressed');
+        expect(isPressed(false)).toBe('false');
+        expect(isPressed(true)).toBe('true');
     });
 
-    it('emits deleteValue', () => {
-        const fixture: ComponentFixture<GridFooterNavigationComponent> = create(true);
-        const emit: MockInstance = vi.spyOn(fixture.componentInstance.deleteValue, 'emit');
-        clickButton(fixture, 'Delete number');
-        expect(emit).toHaveBeenCalledWith();
+    it('emits undo', () => {
+        const fixture = create();
+        const emit = vi.spyOn(fixture.componentInstance.undo, 'emit');
+        clickButton(fixture, 'Undo');
+        expect(emit).toHaveBeenCalled();
     });
 
-    it('emits nomineeToggle', () => {
-        const fixture: ComponentFixture<GridFooterNavigationComponent> = create();
-        const emit: MockInstance = vi.spyOn(fixture.componentInstance.nomineeToggle, 'emit');
-        clickButton(fixture, 'Nominees');
-        expect(emit).toHaveBeenCalledWith();
+    it('emits notesToggle', () => {
+        const fixture = create();
+        const emit = vi.spyOn(fixture.componentInstance.notesToggle, 'emit');
+        clickButton(fixture, 'Notes');
+        expect(emit).toHaveBeenCalled();
     });
 
     it('emits helpChange', () => {
-        const fixture: ComponentFixture<GridFooterNavigationComponent> = create();
-        const emit: MockInstance = vi.spyOn(fixture.componentInstance.helpChange, 'emit');
+        const fixture = create();
+        const emit = vi.spyOn(fixture.componentInstance.helpChange, 'emit');
         find(fixture, 'button[role="switch"]').click();
         expect(emit).toHaveBeenCalledWith(true);
     });
 
-    it('emits the selected value', () => {
-        const fixture: ComponentFixture<GridFooterNavigationComponent> = create();
-        const emit: MockInstance = vi.spyOn(fixture.componentInstance.selectValue, 'emit');
-        clickButton(fixture, '7');
+    it('emits the entered digit', () => {
+        const fixture = create();
+        const emit = vi.spyOn(fixture.componentInstance.enter, 'emit');
+        clickButton(fixture, '7, 9 left');
         expect(emit).toHaveBeenCalledWith(7);
     });
 });

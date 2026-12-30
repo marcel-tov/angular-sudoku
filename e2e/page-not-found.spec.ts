@@ -9,6 +9,6 @@ for (const url of ['/foo/bar', '/not-a-puzzle']) {
         await expect(sudoku.cells).toHaveCount(81);
         await page.getByRole('link', {name: 'home'}).click();
         await expect(page).toHaveURL('/');
-        await expect(sudoku.button('Start a new game')).toBeVisible();
+        await expect(sudoku.button('New game')).toBeVisible();
     });
 }

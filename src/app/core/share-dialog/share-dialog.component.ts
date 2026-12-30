@@ -2,9 +2,9 @@ import {Clipboard} from '@angular/cdk/clipboard';
 import {Component, DOCUMENT, inject} from '@angular/core';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MAT_DIALOG_DATA, MatDialogModule} from '@angular/material/dialog';
-import {MatIcon} from '@angular/material/icon';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {MatTooltip} from '@angular/material/tooltip';
+import {IconComponent} from '../icon/icon.component';
 import {SudokuGrid, serializeGrid} from '../sudoku/grid';
 
 export interface IShareDialogData {
@@ -14,7 +14,7 @@ export interface IShareDialogData {
 @Component({
     selector: 'share-dialog',
     templateUrl: './share-dialog.component.html',
-    imports: [MatDialogModule, MatButton, MatIconButton, MatIcon, MatTooltip],
+    imports: [MatDialogModule, MatButton, MatIconButton, IconComponent, MatTooltip],
 })
 export class ShareDialogComponent {
     protected readonly shareLink: string;

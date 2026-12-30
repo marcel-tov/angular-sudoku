@@ -1,0 +1,16 @@
+@for (key of keys(); track key.digit) {
+  <button
+    class="key"
+    type="button"
+    [class.key--done]="key.remaining === 0"
+    (click)="enter.emit(key.digit)"
+  >
+    <span class="key__digit">{{ key.digit }}</span>
+    <span class="visually-hidden">, </span>
+    <span class="key__remaining" [class.visually-hidden]="key.remaining === 0">{{ key.remaining }}</span>
+    <span class="visually-hidden"> left</span>
+  </button>
+}
+<button class="key" type="button" aria-label="Delete" (click)="enter.emit(null)">
+  <app-icon name="backspace"></app-icon>
+</button>
