@@ -1,3 +1,9 @@
+# [1.20.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.19.0...v1.20.0) (2026-12-30)
+
+### Features
+
+* grade puzzles by the required solving techniques and add expert level ([#166](https://github.com/marcel-tov/angular-sudoku/issues/166)) ([6a9fe94](https://github.com/marcel-tov/angular-sudoku/commit/6a9fe94b4d0269fc345a138df6a545730b96fe11))
+
 # [1.19.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.18.0...v1.19.0) (2026-12-30)
 
 ### Features
