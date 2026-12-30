@@ -1,5 +1,5 @@
 name: Post commit
-on: [push]
+on: [push, workflow_dispatch]
 
 permissions:
   contents: read
@@ -83,6 +83,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: write
+    outputs:
+      artifact_name: ${{ steps.artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -96,13 +98,23 @@ jobs:
       - run: npm run semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # After the release, so that the build contains its version
+      - run: npm run build
+      # A separate name for each attempt, because deploy-pages fails if there are several artifacts with the same name
+      - id: artifact
+        run: echo "name=github-pages-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: ${{ steps.artifact.outputs.name }}
+          path: dist/browser
 
+  # Not in the job of the upload: right after it deploy-pages sometimes does not find the artifact yet
+  # (https://github.com/actions/deploy-pages/issues/451)
   deploy:
     runs-on: ubuntu-latest
     needs: release
     if: github.ref == 'refs/heads/main'
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
@@ -110,19 +122,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     concurrency: github-pages
     steps:
-      - uses: actions/checkout@v7
-        with:
-          # The latest commit, so that the build contains the version of the release
-          ref: main
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist/browser
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.release.outputs.artifact_name }}

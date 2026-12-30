@@ -96,7 +96,7 @@ Commit types that trigger a release:
 
 ## Deployment
 
-Every push to `main` is deployed to GitHub Pages after all checks have passed and the release has been created (job `deploy` in `.github/workflows/post-commit.yml`).
+Every push to `main` is deployed to GitHub Pages after all checks have passed and the release has been created (job `deploy` in `.github/workflows/post-commit.yml`). If only this job fails, it can be re-run on its own.
 
 The app can be installed and works offline. The service worker (`ngsw-config.json`) stores all files on the first visit. After a deployment it still starts the old version once and loads the new one in the background for the next start.
 
