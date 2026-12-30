@@ -102,6 +102,20 @@ The app can be installed and works offline. The service worker (`ngsw-config.jso
 
 The app is a single page without a router. Share links contain the puzzle behind the `#`: 81 characters, row by row, with `.` or `0` for empty cells.
 
+## Difficulty
+
+The generator solves every puzzle like a person would (`src/app/core/sudoku/grader.ts`) and grades it by the hardest technique it needs, not by the number of given digits:
+
+| Level | Required technique | Given digits |
+|-------|--------------------|--------------|
+| Very easy | Singles: a cell with one possible digit or a digit with one possible cell | 46–51 |
+| Easy | Singles | 36–45 |
+| Medium | Singles | 28–35 |
+| Hard | At least one pair or locked candidates | up to 30 |
+| Expert | At least one triple, XY-Wing or linked pairs (X-Wing, Skyscraper, …) | up to 28 |
+
+All puzzles have exactly one solution and never require guessing.
+
 ## Contributing
 
 This project follows [Angular's commit message guidelines](https://github.com/angular/angular/blob/master/CONTRIBUTING.md#commit). Please use conventional commit messages (e.g. `feat:`, `fix:`, `chore:`, `refactor:`, `test:`, `docs:`) so that semantic-release can correctly determine version bumps and generate the changelog.
@@ -112,7 +126,7 @@ This project follows [Angular's commit message guidelines](https://github.com/an
 src/
 ├── app/
 │   ├── core/
-│   │   ├── sudoku/   # rules, solver and generator (plain TypeScript)
+│   │   ├── sudoku/   # rules, solver, grader and generator (plain TypeScript)
 │   │   ├── game/     # GameStore: state of the running game
 │   │   └── …         # components and dialogs
 │   └── pages/home/   # the game page

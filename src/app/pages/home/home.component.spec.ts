@@ -29,6 +29,11 @@ describe('HomeComponent', () => {
         (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.cell')[index];
     const valueAt = (index: number): string => cellAt(index).querySelector('.cell__value')?.textContent ?? '';
     const countValues = (): number => (fixture.nativeElement as HTMLElement).querySelectorAll('.cell__value').length;
+    /** Random puzzles are created asynchronously. */
+    const waitForPuzzle = (): Promise<void> => vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(countValues()).toBeGreaterThan(0);
+    });
     const press = (key: string, modifiers: KeyboardEventInit = {}): void => {
         window.dispatchEvent(new KeyboardEvent('keydown', {key, ...modifiers}));
         fixture.detectChanges();
@@ -61,17 +66,19 @@ describe('HomeComponent', () => {
             expect(countValues()).toBe(80);
         });
 
-        it('informs about an invalid link and starts a random puzzle', () => {
+        it('informs about an invalid link and starts a random puzzle', async () => {
             create('123');
             expect(openSnackBar).toHaveBeenCalledWith('This link does not contain a valid sudoku', undefined, {duration: 5000});
             expect(location.hash).toBe('');
-            expect(countValues()).toBeGreaterThanOrEqual(22);
+            await waitForPuzzle();
+            expect(countValues()).toBeGreaterThanOrEqual(28);
         });
 
-        it('starts with a random puzzle without a link', () => {
+        it('starts with a random puzzle without a link', async () => {
             create();
-            expect(countValues()).toBeGreaterThanOrEqual(22);
-            expect(countValues()).toBeLessThan(81);
+            await waitForPuzzle();
+            expect(countValues()).toBeGreaterThanOrEqual(28);
+            expect(countValues()).toBeLessThanOrEqual(35);
         });
     });
 
@@ -215,10 +222,10 @@ describe('HomeComponent', () => {
 
     it('starts a new game with the chosen difficulty', () => {
         create(PUZZLE);
-        open.mockReturnValue({afterClosed: () => of('VeryEasy')});
+        open.mockReturnValue({afterClosed: () => of(parseGrid(ALMOST_SOLVED))});
         clickButton(fixture, 'New game');
         expect(open).toHaveBeenCalledWith(CreationDialogComponent);
-        expect(countValues()).toBeGreaterThanOrEqual(46);
+        expect(countValues()).toBe(80);
     });
 
     it('keeps the game when the creation dialog is cancelled', () => {

@@ -1,16 +1,12 @@
 <h1 mat-dialog-title>Level of difficulty</h1>
-<div mat-dialog-content>
-  <div>
-    @for (difficulty of difficulties; track difficulty.value) {
-      <button
-        mat-button
-        color="primary"
-        type="button"
-        [mat-dialog-close]="difficulty.value"
-      >{{ difficulty.label }}</button>
-    }
-  </div>
+<div class="difficulties" mat-dialog-content>
+  @for (difficulty of difficulties; track difficulty.value) {
+    <button class="difficulty" type="button" [disabled]="selected() !== null" (click)="select(difficulty.value)">
+      <span class="difficulty__label">{{ difficulty.label }}</span>
+      <span class="difficulty__description">{{ selected() === difficulty.value ? 'Creating puzzle…' : difficulty.description }}</span>
+    </button>
+  }
 </div>
 <div mat-dialog-actions align="end">
-  <button mat-raised-button type="button" mat-dialog-close>cancel</button>
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
 </div>

@@ -1,37 +1,57 @@
 import {CELL_INDICES, EMPTY_GRID, SudokuGrid} from './grid';
+import {Grade, gradeSudoku} from './grader';
 import {findSolutions} from './solver';
 
-export type Difficulty = 'VeryEasy' | 'Easy' | 'Medium' | 'Hard';
+export type Difficulty = 'VeryEasy' | 'Easy' | 'Medium' | 'Hard' | 'Expert';
 
-/** Range of prefilled cells per difficulty: the fewer, the harder. */
-const GIVENS: Record<Difficulty, {min: number; max: number}> = {
-    VeryEasy: {min: 46, max: 51},
-    Easy: {min: 36, max: 45},
-    Medium: {min: 28, max: 35},
-    Hard: {min: 22, max: 27},
+/** The technique that is needed and the number of prefilled cells to aim for. */
+const REQUIREMENTS: Record<Difficulty, {grade: Grade; minGivens: number; maxGivens: number}> = {
+    VeryEasy: {grade: 'singles', minGivens: 46, maxGivens: 51},
+    Easy: {grade: 'singles', minGivens: 36, maxGivens: 45},
+    Medium: {grade: 'singles', minGivens: 28, maxGivens: 35},
+    Hard: {grade: 'pairs', minGivens: 24, maxGivens: 30},
+    Expert: {grade: 'advanced', minGivens: 22, maxGivens: 28},
 };
 
-/** Creates a random puzzle with exactly one solution. */
-export function generateSudoku(difficulty: Difficulty): SudokuGrid {
-    const {min, max} = GIVENS[difficulty];
-    const target = min + Math.floor(Math.random() * (max - min + 1));
+/**
+ * Creates a random puzzle that needs exactly the techniques of the difficulty. It can always
+ * be solved without guessing, therefore it has only one solution.
+ *
+ * Difficult puzzles can take several attempts. The page stays responsive in between.
+ */
+export async function generateSudoku(difficulty: Difficulty): Promise<SudokuGrid> {
+    let puzzle = tryToGenerate(difficulty);
+    while (!puzzle) {
+        await new Promise(resolve => setTimeout(resolve));
+        puzzle = tryToGenerate(difficulty);
+    }
+
+    return puzzle;
+}
+
+/** Removes values from a random solution as long as the puzzle does not get too difficult. */
+function tryToGenerate(difficulty: Difficulty): SudokuGrid | null {
+    const {grade, minGivens, maxGivens} = REQUIREMENTS[difficulty];
+    const target = minGivens + Math.floor(Math.random() * (maxGivens - minGivens + 1));
 
     let [puzzle] = findSolutions(EMPTY_GRID, 1, shuffle);
     let givens = puzzle.length;
+    let currentGrade: Grade = 'singles';
     for (const index of shuffle(CELL_INDICES)) {
-        if (givens <= target) {
-            break;
+        if (givens <= target && currentGrade === grade) {
+            return puzzle;
         }
 
-        // Only remove values that are not needed to keep the solution unique
         const candidate = puzzle.with(index, null);
-        if (findSolutions(candidate, 2).length === 1) {
+        const candidateGrade = gradeSudoku(candidate, grade);
+        if (candidateGrade) {
             puzzle = candidate;
+            currentGrade = candidateGrade;
             givens--;
         }
     }
 
-    return puzzle;
+    return givens <= maxGivens && currentGrade === grade ? puzzle : null;
 }
 
 function shuffle<T>(items: ReadonlyArray<T>): Array<T> {

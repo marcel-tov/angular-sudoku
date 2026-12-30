@@ -75,7 +75,8 @@ function findMostConstrainedCell(grid: SudokuGrid): {index: number; candidates: 
     return best;
 }
 
-function findCandidates(grid: SudokuGrid, index: number): Array<Digit> {
+/** Returns the digits that no other cell in the same row, column or square has. */
+export function findCandidates(grid: SudokuGrid, index: number): Array<Digit> {
     const used = new Set(PEERS[index].map(peer => grid[peer]));
 
     return DIGITS.filter(digit => !used.has(digit));
