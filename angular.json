@@ -102,8 +102,6 @@
             "buildTarget": "angular-sudoku:build:development",
             "tsConfig": "tsconfig.spec.json",
             "runner": "vitest",
-            "setupFiles": ["src/test-setup.ts"],
-            "providersFile": "src/test-providers.ts",
             "include": ["src/**/*.spec.ts"],
             "coverage": true,
             "coverageReporters": ["lcov", "text-summary", "html"],

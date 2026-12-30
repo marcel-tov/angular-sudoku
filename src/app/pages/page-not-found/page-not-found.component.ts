@@ -1,29 +1,27 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {Component} from '@angular/core';
+import {ICell} from '../../core/game/game-store';
 import {GridComponent} from '../../core/grid/grid.component';
-import {SudokuGrid, SudokuValue} from '../../core/grid-helper/types';
-import {getEmptyRow} from '../../core/grid-helper/empty-row';
+import {CELL_INDICES} from '../../core/sudoku/grid';
 
 @Component({
     selector: 'page-not-found',
     templateUrl: './page-not-found.component.html',
-    styleUrls: ['./page-not-found.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [
-        GridComponent,
-    ],
+    styleUrl: './page-not-found.scss',
+    imports: [GridComponent],
 })
 export class PageNotFoundComponent {
-    protected readonly sudokuGrid: SudokuGrid = [
-        getEmptyRow(),
-        getEmptyRow(),
-        getEmptyRow(),
-        getEmptyRow(),
-        // Spells "404" using the 4-0-4 cells — not a valid sudoku, decoration only.
-        [null, 4, null, null, 0 as unknown as SudokuValue, null, null, 4, null],
-        getEmptyRow(),
-        getEmptyRow(),
-        getEmptyRow(),
-        getEmptyRow(),
-    ];
+    /** Shows "404" in the middle row. */
+    protected readonly cells = CELL_INDICES.map((index): ICell => {
+        const value = {37: 4, 40: 0, 43: 4}[index] ?? null;
+
+        return {
+            value,
+            notes: [],
+            isSelected: false,
+            isSelectedForNotes: false,
+            isPeer: false,
+            isReadOnly: value !== null,
+            status: null,
+        };
+    });
 }

@@ -112,7 +112,8 @@ const tsRules = {
     }],
     '@typescript-eslint/member-ordering': ['error', {
         default: [
-            'public-field', 'protected-field', 'private-field',
+            // Not by visibility: public signals are often derived from private ones
+            'field',
             'public-constructor', 'protected-constructor', 'private-constructor',
             'public-method', 'protected-method', 'private-method',
         ],
@@ -124,6 +125,8 @@ const tsRules = {
             leadingUnderscore: 'allow',
             filter: {regex: '^[0-9]+$', match: false},
         },
+        // e.g. host: {'(window:keydown)': …}
+        {selector: 'objectLiteralProperty', modifiers: ['requiresQuotes'], format: null},
         {selector: 'typeLike', format: ['PascalCase']},
         {selector: 'interface', format: ['PascalCase'], custom: {regex: '^I[A-Z]', match: true}},
     ],
@@ -148,16 +151,6 @@ const tsRules = {
     }],
     '@typescript-eslint/restrict-plus-operands': 'warn',
     '@typescript-eslint/restrict-template-expressions': 'warn',
-    '@typescript-eslint/typedef': ['error', {
-        arrayDestructuring: true,
-        arrowParameter: true,
-        memberVariableDeclaration: true,
-        variableDeclaration: true,
-        objectDestructuring: true,
-        parameter: true,
-        propertyDeclaration: true,
-        variableDeclarationIgnoreFunction: true,
-    }],
     '@typescript-eslint/unified-signatures': 'error',
 };
 
@@ -238,8 +231,6 @@ module.exports = [
             ...nodeRules,
             // A forgotten await silently skips a Playwright assertion
             '@typescript-eslint/no-floating-promises': 'error',
-            // Playwright infers the types of its fixtures
-            '@typescript-eslint/typedef': 'off',
         },
     },
 

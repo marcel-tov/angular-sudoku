@@ -1,10 +1,5 @@
 <div class="page-not-found">
-  <grid
-    class="page-not-found__grid"
-    [originalGrid]="sudokuGrid"
-    [showTopNavigation]="false"
-    [showFooterNavigation]="false"
-  ></grid>
+  <sudoku-grid class="page-not-found__grid" [cells]="cells"></sudoku-grid>
 
   <div
     class="page-not-found-link"

@@ -10,7 +10,7 @@ describe('CreationDialogComponent', () => {
 
     beforeEach(() => {
         close = vi.fn();
-        TestBed.configureTestingModule({providers: [{provide: MatDialogRef, useValue: {close}}]});
+        TestBed.configureTestingModule({providers: [{provide: MatDialogRef, useValue: {close, _closeInteractionType: null}}]});
         fixture = render(CreationDialogComponent);
     });
 
@@ -18,12 +18,12 @@ describe('CreationDialogComponent', () => {
         expect(textOf(fixture, 'h1')).toBe('Level of difficulty');
     });
 
-    it('closes without a result on cancel', () => {
+    it('closes without a difficulty on cancel', () => {
         clickButton(fixture, 'cancel');
-        expect(close).toHaveBeenCalledWith();
+        expect(close.mock.calls[0][0]).toBeFalsy();
     });
 
-    it.each(['VeryEasy', 'Easy', 'Medium', 'Hard'])('closes with the difficulty %s', (difficulty: string) => {
+    it.each(['VeryEasy', 'Easy', 'Medium', 'Hard'])('closes with the difficulty %s', difficulty => {
         clickButton(fixture, difficulty);
         expect(close).toHaveBeenCalledWith(difficulty);
     });

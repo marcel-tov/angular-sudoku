@@ -1,25 +1,20 @@
 <div
   class="grid-value"
-  [ngClass]="{
-    'grid-value--readonly': isReadOnly(),
-    'grid-value--clickable': !isReadOnly(),
-    'grid-value--peer': isPeer() && !isSelected(),
-    'grid-value--selected': isSelected(),
-    'grid-value--error': hasError() && !isReadOnly() && value() !== null,
-    'grid-value--success': hasSuccess() && !isReadOnly() && value() !== null,
-    'grid-value--nominees': isSelected() && showNominees()
-  }"
+  [class.grid-value--readonly]="cell().isReadOnly"
+  [class.grid-value--clickable]="!cell().isReadOnly"
+  [class.grid-value--peer]="cell().isPeer"
+  [class.grid-value--selected]="cell().isSelected"
+  [class.grid-value--error]="cell().status === 'error'"
+  [class.grid-value--success]="cell().status === 'success'"
+  [class.grid-value--nominees]="cell().isSelectedForNotes"
 >
-    @if (value() !== null) {
-      <span class="grid-value__value">{{value()}}</span>
-    }
-
-    <!-- Nominees -->
-    @if (value() === null) {
-      <div class="nominees-grid">
-        @for (nomineeValue of nomineeValues(); track $index) {
-          <span class="nominees-grid__value">{{nomineeValue}}</span>
-        }
-      </div>
-    }
+  @if (cell().value !== null) {
+    <span class="grid-value__value">{{ cell().value }}</span>
+  } @else {
+    <div class="nominees-grid">
+      @for (digit of digits; track digit) {
+        <span class="nominees-grid__value">{{ cell().notes.includes(digit) ? digit : '' }}</span>
+      }
+    </div>
+  }
 </div>

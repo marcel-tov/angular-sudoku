@@ -104,9 +104,13 @@ This project follows [Angular's commit message guidelines](https://github.com/an
 ```
 src/
 ├── app/
-│   ├── core/         # core services and utilities
+│   ├── core/
+│   │   ├── sudoku/   # rules, solver and generator (plain TypeScript)
+│   │   ├── game/     # GameStore: state of the running game
+│   │   └── …         # components and dialogs
 │   ├── pages/        # routed page components
-│   └── app.module.ts
+│   └── app.routes.ts
 ├── assets/
-└── styles/
+├── styles/
+└── testing/          # helpers for component tests
 ```

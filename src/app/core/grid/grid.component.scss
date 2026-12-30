@@ -1,20 +1,18 @@
 @use 'mixins' as *;
 
-.grid {
-  &__grid-wrapper {
-    color: var(--primary-color);
-    margin-bottom: 4px;
-    min-width: 360px;
-  }
+:host {
+  display: block;
+}
 
-  &__grid-list {
-    display: grid;
-    grid-template-columns: repeat(9, 1fr);
-    grid-template-rows: repeat(9, 1fr);
-    aspect-ratio: 1 / 1;
-    width: 100%;
-    box-sizing: border-box;
-  }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  min-width: 360px;
+  margin-bottom: 4px;
+  box-sizing: border-box;
 
   &__value-wrapper {
     display: flex;
