@@ -1,3 +1,9 @@
+# [1.16.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.15.1...v1.16.0) (2026-12-30)
+
+### Features
+
+* improve mobile layout, add undo, saved games and digit highlighting ([#160](https://github.com/marcel-tov/angular-sudoku/issues/160)) ([c82dbf3](https://github.com/marcel-tov/angular-sudoku/commit/c82dbf39eff7341f8b7725e9d586f43cf3a31565))
+
 ## [1.15.1](https://github.com/marcel-tov/angular-sudoku/compare/v1.15.0...v1.15.1) (2026-12-30)
 
 
