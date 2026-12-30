@@ -3,7 +3,7 @@ import {DARK_THEME_CLASS, THEME_STORAGE_KEY, ThemeService} from './theme.service
 
 describe('ThemeService', () => {
     const create = (): ThemeService => {
-        const service: ThemeService = TestBed.inject(ThemeService);
+        const service = TestBed.inject(ThemeService);
         TestBed.tick();
 
         return service;
@@ -15,20 +15,31 @@ describe('ThemeService', () => {
     });
 
     it('should default to light when nothing is stored and OS prefers light', () => {
-        const service: ThemeService = create();
+        const service = create();
         expect(service.isDark()).toBe(false);
         expect(document.documentElement.classList.contains(DARK_THEME_CLASS)).toBe(false);
     });
 
+    it('should not store the preference of the OS', () => {
+        create();
+        expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    });
+
+    it('should follow the OS when nothing is stored', () => {
+        vi.stubGlobal('matchMedia', () => ({matches: true}));
+        expect(create().isDark()).toBe(true);
+        vi.unstubAllGlobals();
+    });
+
     it('should restore a stored dark theme', () => {
         localStorage.setItem(THEME_STORAGE_KEY, 'dark');
-        const service: ThemeService = create();
+        const service = create();
         expect(service.isDark()).toBe(true);
         expect(document.documentElement.classList.contains(DARK_THEME_CLASS)).toBe(true);
     });
 
     it('should toggle the theme, update <html> and persist the choice', () => {
-        const service: ThemeService = create();
+        const service = create();
 
         service.toggle();
         TestBed.tick();

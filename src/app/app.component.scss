@@ -1,27 +1,27 @@
 :host {
-    display: block;
+  display: block;
 }
 
 .app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+
+  &__footer {
+    margin-top: auto;
+    padding: 0 8px;
     display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.75rem;
+  }
 
-    &__footer {
-        margin-top: auto;
-        padding: 0 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        font-size: 0.75rem;
-    }
+  &__version {
+    opacity: 0.7;
+  }
 
-    &__version {
-        opacity: 0.7;
-    }
-
-    &__theme-toggle {
-        color: var(--light-font-color);
-    }
+  &__theme-toggle {
+    color: var(--light-font-color);
+  }
 }

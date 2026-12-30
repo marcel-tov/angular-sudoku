@@ -9,8 +9,7 @@ export const EMPTY_GRID: SudokuGrid = CELL_INDICES.map(() => null);
 
 /** For every cell the indices of the 20 other cells in the same row, column or 3×3 square. */
 export const PEERS: ReadonlyArray<ReadonlyArray<number>> = CELL_INDICES.map(index =>
-    CELL_INDICES.filter(other => index !== other && arePeers(index, other)),
-);
+    CELL_INDICES.filter(other => index !== other && arePeers(index, other)));
 
 /** Reads a grid from its text form: 81 characters, `0` or `.` for empty cells. */
 export function parseGrid(text: string): SudokuGrid | null {

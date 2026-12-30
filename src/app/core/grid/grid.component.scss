@@ -22,7 +22,7 @@
   border: 0 solid var(--border-color);
   border-top: 1px solid var(--light-border-color);
   border-left: 1px solid var(--light-border-color);
-  background: var(--cell-background-color);
+  background: var(--background-color);
   color: var(--entered-color);
   font: inherit;
   font-size: 6cqi;
@@ -48,13 +48,13 @@
   }
 
   &--readonly {
-    background: var(--primary-color);
+    background: var(--prefilled-color);
     color: var(--font-color);
     font-weight: 500;
   }
 
   &--peer {
-    background: var(--secondary-color-light);
+    background: var(--highlight-color);
   }
 
   &--same-value {
@@ -62,7 +62,7 @@
   }
 
   &--selected {
-    background: var(--secondary-color);
+    background: var(--selected-color);
     outline: 2px solid var(--entered-color);
     outline-offset: -2px;
   }

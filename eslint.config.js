@@ -1,6 +1,7 @@
 'use strict';
 
 const js = require('@eslint/js');
+const stylistic = require('@stylistic/eslint-plugin');
 const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 const vitestPlugin = require('@vitest/eslint-plugin');
@@ -9,75 +10,65 @@ const globals = require('globals');
 // ── Shared rules (apply to all JS and TS files) ───────────────────────────
 
 const jsRules = {
-    'arrow-parens': ['error', 'as-needed'],
-    'comma-dangle': ['error', 'always-multiline'],
+    '@stylistic/arrow-parens': ['error', 'as-needed'],
+    '@stylistic/comma-dangle': ['error', 'always-multiline'],
     'complexity': ['error', {max: 20}],
     'constructor-super': 'error',
     'default-case': 'error',
     'dot-notation': 'error',
-    'eol-last': 'error',
+    '@stylistic/eol-last': 'error',
     'eqeqeq': ['error', 'smart'],
     'guard-for-in': 'error',
     'id-denylist': ['error', 'any', 'number', 'string', 'Boolean', 'boolean'],
     'id-match': 'error',
-    'indent': ['error', 4, {
+    '@stylistic/indent': ['error', 4, {
         FunctionDeclaration: {parameters: 'first'},
         FunctionExpression: {parameters: 'first'},
         SwitchCase: 1,
     }],
-    'keyword-spacing': 'error',
+    '@stylistic/keyword-spacing': 'error',
     'max-classes-per-file': ['error', 1],
-    'max-len': ['error', {ignorePattern: '^import\\s.+\\sfrom\\s.+;$', ignoreUrls: true, code: 140}],
-    'new-parens': 'error',
+    '@stylistic/max-len': ['error', {ignorePattern: '^import\\s.+\\sfrom\\s.+;$', ignoreUrls: true, code: 140}],
+    '@stylistic/new-parens': 'error',
     'no-bitwise': 'error',
     'no-caller': 'error',
     'no-cond-assign': 'error',
-    'no-console': ['error', {
-        allow: ['dirxml', 'warn', 'error', 'dir', 'timeLog', 'assert', 'clear', 'count',
-            'countReset', 'group', 'groupCollapsed', 'groupEnd', 'table', 'Console',
-            'profile', 'profileEnd', 'timeStamp', 'context'],
-    }],
+    'no-console': ['error', {allow: ['warn', 'error']}],
     'no-debugger': 'error',
     'no-duplicate-imports': 'error',
     'no-empty': 'error',
     'no-eval': 'error',
     'no-fallthrough': 'error',
     'no-irregular-whitespace': 'error',
-    'no-multiple-empty-lines': ['error', {max: 1}],
+    '@stylistic/no-multiple-empty-lines': ['error', {max: 1}],
     'no-new-wrappers': 'error',
     'no-redeclare': 'error',
     'no-sparse-arrays': 'error',
     'no-template-curly-in-string': 'error',
     'no-throw-literal': 'error',
-    'no-trailing-spaces': 'error',
+    '@stylistic/no-trailing-spaces': 'error',
     'no-undef-init': 'error',
     'no-unsafe-finally': 'error',
     'no-unsafe-optional-chaining': 'error',
     'no-unused-expressions': ['error', {allowShortCircuit: true}],
     'no-unused-labels': 'error',
     'no-var': 'error',
-    'object-curly-newline': ['error', {
-        ObjectExpression: {multiline: true, consistent: true},
-        ObjectPattern: {multiline: true, consistent: true},
-        ImportDeclaration: {multiline: true, minProperties: 6},
-        ExportDeclaration: {multiline: true, minProperties: 6},
-    }],
-    'object-curly-spacing': ['error', 'never', {arraysInObjects: false, objectsInObjects: false}],
+    '@stylistic/list-style': ['error', {singleLine: {spacing: 'never'}}],
     'object-shorthand': 'error',
     'one-var': ['error', 'never'],
-    'padding-line-between-statements': ['error', {blankLine: 'always', prev: '*', next: 'return'}],
+    '@stylistic/padding-line-between-statements': ['error', {blankLine: 'always', prev: '*', next: 'return'}],
     'prefer-arrow-callback': 'error',
     'prefer-const': 'error',
     'prefer-object-spread': 'error',
     'prefer-spread': 'warn',
     'prefer-template': 'error',
-    'quote-props': ['error', 'consistent-as-needed'],
-    'quotes': ['error', 'single', {avoidEscape: true}],
+    '@stylistic/quote-props': ['error', 'consistent-as-needed'],
+    '@stylistic/quotes': ['error', 'single', {avoidEscape: true}],
     'radix': 'error',
-    'semi': ['error', 'always'],
-    'space-in-parens': ['error', 'never'],
-    'space-before-function-paren': ['error', {anonymous: 'never', named: 'never', asyncArrow: 'always'}],
-    'spaced-comment': ['error', 'always', {markers: ['/']}],
+    '@stylistic/semi': ['error', 'always'],
+    '@stylistic/space-in-parens': ['error', 'never'],
+    '@stylistic/space-before-function-paren': ['error', {anonymous: 'never', named: 'never', asyncArrow: 'always'}],
+    '@stylistic/spaced-comment': ['error', 'always', {markers: ['/']}],
     'use-isnan': 'error',
     'valid-typeof': 'off',
     'yoda': 'error',
@@ -114,11 +105,16 @@ const tsRules = {
         default: [
             // Not by visibility: public signals are often derived from private ones
             'field',
-            'public-constructor', 'protected-constructor', 'private-constructor',
-            'public-method', 'protected-method', 'private-method',
+            'public-constructor',
+            'protected-constructor',
+            'private-constructor',
+            'public-method',
+            'protected-method',
+            'private-method',
         ],
     }],
-    '@typescript-eslint/naming-convention': ['error',
+    '@typescript-eslint/naming-convention': [
+        'error',
         {
             selector: 'memberLike',
             format: ['camelCase', 'UPPER_CASE', 'PascalCase'],
@@ -170,9 +166,20 @@ module.exports = [
     // 1. Global ignores
     {
         ignores: [
-            '.angular/**', '.idea/**', '.vscode/**', 'dist/**', 'node_modules/**', 'coverage/**',
-            'playwright-report/**', 'test-results/**',
+            '.angular/**',
+            '.idea/**',
+            '.vscode/**',
+            'dist/**',
+            'node_modules/**',
+            'coverage/**',
+            'playwright-report/**',
+            'test-results/**',
         ],
+    },
+
+    // Formatting rules, used in all blocks for JS and TS files
+    {
+        plugins: {'@stylistic': stylistic},
     },
 
     // 2. Angular TypeScript source files
@@ -184,14 +191,14 @@ module.exports = [
         },
         languageOptions: {
             parser: tseslint.parser,
-            parserOptions: {project: 'tsconfig.eslint.json', sourceType: 'module'},
+            parserOptions: {projectService: true},
             globals: {...globals.browser, ...globals.es2020},
         },
         rules: {
             ...jsRules,
             ...tsRules,
             // Angular files tend to have long decorator lines — ignore all for max-len
-            'max-len': ['error', {ignorePattern: '^.*', ignoreUrls: true, code: 140}],
+            '@stylistic/max-len': ['error', {ignorePattern: '^.*', ignoreUrls: true, code: 140}],
         },
     },
 
@@ -219,7 +226,7 @@ module.exports = [
         },
         languageOptions: {
             parser: tseslint.parser,
-            parserOptions: {project: 'tsconfig.node.json', sourceType: 'module'},
+            parserOptions: {projectService: true},
             globals: {...globals.node},
         },
         rules: {

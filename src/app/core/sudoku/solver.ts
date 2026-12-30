@@ -1,5 +1,10 @@
 import {
-    CELL_INDICES, DIGITS, Digit, PEERS, SudokuGrid, SudokuValue,
+    CELL_INDICES,
+    DIGITS,
+    Digit,
+    PEERS,
+    SudokuGrid,
+    SudokuValue,
 } from './grid';
 
 /** Checks that every cell is filled and no row, column or square contains a digit twice. */

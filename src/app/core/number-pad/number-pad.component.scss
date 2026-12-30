@@ -13,17 +13,17 @@
   padding: 0;
   border: 0;
   border-radius: 12px;
-  background: var(--primary-color);
+  background: var(--prefilled-color);
   color: var(--font-color);
   font: inherit;
   cursor: pointer;
 
   &:hover {
-    background: var(--secondary-color-light);
+    background: var(--highlight-color);
   }
 
   &:active {
-    background: var(--secondary-color);
+    background: var(--selected-color);
   }
 
   &:focus-visible {

@@ -1,6 +1,12 @@
 import {DestroyRef, Injectable, computed, inject, signal} from '@angular/core';
 import {
-    DIGITS, Digit, EMPTY_GRID, PEERS, SudokuGrid, SudokuValue, serializeGrid,
+    DIGITS,
+    Digit,
+    EMPTY_GRID,
+    PEERS,
+    SudokuGrid,
+    SudokuValue,
+    serializeGrid,
 } from '../sudoku/grid';
 import {isSolved, solve} from '../sudoku/solver';
 import {ISavedGame, Notes, loadGame, saveGame} from './game-storage';
@@ -61,8 +67,7 @@ export class GameStore {
     public readonly cells = computed(() => this._values().map((_, index) => this.toCell(index)));
     /** How often each of the digits 1–9 still has to be entered. */
     public readonly remaining = computed(() =>
-        DIGITS.map(digit => Math.max(0, 9 - this._values().filter(value => value === digit).length)),
-    );
+        DIGITS.map(digit => Math.max(0, 9 - this._values().filter(value => value === digit).length)));
 
     private readonly solution = computed(() => this._isHelpEnabled() ? solve(this._puzzle()) : null);
 

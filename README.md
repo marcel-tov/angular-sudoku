@@ -72,22 +72,19 @@ The projects are `chromium`, `firefox`, `mobile-chrome` (Pixel 7) and `mobile-sa
 ## Linting & Formatting
 
 ```bash
-npm run lint           # run eslint + stylelint + html-validate (errors only)
-npm run fmt            # auto-fix eslint and stylelint issues
+npm run lint           # run all checks below (errors only)
+npm run typecheck      # type check including the e2e tests
 npm run eslint         # eslint on JS/TS/HTML files
 npm run stylelint      # stylelint on SCSS files
 npm run html-validate  # html-validate on HTML files
+npm run fmt            # auto-fix eslint and stylelint issues
 ```
 
-ESLint runs with plugins for Angular, TypeScript, and Vitest. Stylelint extends `stylelint-config-recommended-scss`. All linters are wired into CI as separate jobs.
+ESLint runs with plugins for Angular, TypeScript, and Vitest. Stylelint extends `stylelint-config-recommended-scss`. CI runs `npm run lint`.
 
 ## Releasing
 
-Releases are fully automated via **semantic-release** following the [Angular commit message convention](https://github.com/angular/angular/blob/master/CONTRIBUTING.md#commit). The version bump, changelog, and npm publish are all derived from commit messages.
-
-```bash
-npm run semantic-release
-```
+Releases are fully automated via **semantic-release** following the [Angular commit message convention](https://github.com/angular/angular/blob/master/CONTRIBUTING.md#commit). The version bump, the changelog, the git tag and the [GitHub release](https://github.com/marcel-tov/angular-sudoku/releases) are all derived from the commit messages. This runs in CI on every push to `main` (job `release`).
 
 Commit types that trigger a release:
 

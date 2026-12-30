@@ -1,118 +1,53 @@
 name: Post commit
 on: [push]
+
+permissions:
+  contents: read
+
 jobs:
-  setup:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v6
-    - name: Use Node.js
-      uses: actions/setup-node@v6
-      with:
-        node-version-file: '.nvmrc'
-    - name: Cache node_modules
-      id: cache-node-modules
-      uses: actions/cache@v5
-      with:
-        path: node_modules
-        key: node-modules-${{ hashFiles('package-lock.json') }}
-    - name: Install dependencies
-      if: steps.cache-node-modules.outputs.cache-hit != 'true'
-      run: npm ci
   lint:
     runs-on: ubuntu-latest
-    needs: setup
     steps:
-    - name: Check out repository code
-      uses: actions/checkout@v6
-    - name: Use Node.js
-      uses: actions/setup-node@v6
-      with:
-        node-version-file: '.nvmrc'
-    - name: Restore node_modules
-      uses: actions/cache@v5
-      with:
-        path: node_modules
-        key: node-modules-${{ hashFiles('package-lock.json') }}
-    - name: lint
-      run: npm run eslint -- --quiet
-  stylelint:
-    runs-on: ubuntu-latest
-    needs: setup
-    steps:
-    - name: Check out repository code
-      uses: actions/checkout@v6
-    - name: Use Node.js
-      uses: actions/setup-node@v6
-      with:
-        node-version-file: '.nvmrc'
-    - name: Restore node_modules
-      uses: actions/cache@v5
-      with:
-        path: node_modules
-        key: node-modules-${{ hashFiles('package-lock.json') }}
-    - name: stylelint
-      run: npm run stylelint
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+
   test:
     runs-on: ubuntu-latest
-    needs: setup
     steps:
-    - name: Check out repository code
-      uses: actions/checkout@v6
-    - name: Use Node.js
-      uses: actions/setup-node@v6
-      with:
-        node-version-file: '.nvmrc'
-    - name: Restore node_modules
-      uses: actions/cache@v5
-      with:
-        path: node_modules
-        key: node-modules-${{ hashFiles('package-lock.json') }}
-    - name: test
-      run: npm run test:ci
-    - name: Upload coverage report
-      uses: actions/upload-artifact@v4
-      if: always()
-      with:
-        name: vitest-coverage
-        path: coverage/
-        retention-days: 14
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:ci
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: vitest-coverage
+          path: coverage/
+          retention-days: 14
+
   build:
     runs-on: ubuntu-latest
-    needs: setup
     steps:
-      - name: Check out repository code
-        uses: actions/checkout@v6
-      - name: Use Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
-      - name: Restore node_modules
-        uses: actions/cache@v5
-        with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('package-lock.json') }}
-      - name: build
-        run: npm run build
-  html-validate:
-    runs-on: ubuntu-latest
-    needs: setup
-    steps:
-      - name: Check out repository code
-        uses: actions/checkout@v6
-      - name: Use Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-      - name: Restore node_modules
-        uses: actions/cache@v5
-        with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('package-lock.json') }}
-      - name: html-validate
-        run: npm run html-validate
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
   e2e:
+    name: e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
-    needs: setup
     strategy:
       fail-fast: false
       matrix:
@@ -125,55 +60,46 @@ jobs:
             browser: chromium
           - project: mobile-safari
             browser: webkit
-    name: e2e (${{ matrix.project }})
     steps:
-      - name: Check out repository code
-        uses: actions/checkout@v6
-      - name: Use Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
-      - name: Restore node_modules
-        uses: actions/cache@v5
-        with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('package-lock.json') }}
-      - name: Install browser
-        run: npx playwright install --with-deps ${{ matrix.browser }}
-      - name: e2e
-        run: npm run e2e -- --project=${{ matrix.project }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run e2e -- --project=${{ matrix.project }}
       - name: Upload report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report-${{ matrix.project }}
           path: playwright-report/
           retention-days: 14
-  changelog:
+
+  release:
     runs-on: ubuntu-latest
-    needs: [setup, lint, stylelint, html-validate, test, build, e2e]
+    needs: [lint, test, build, e2e]
     if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     steps:
-      - name: Check out repository code
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
+          # semantic-release needs all commits and tags
           fetch-depth: 0
-      - name: Use Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
-      - name: Restore node_modules
-        uses: actions/cache@v5
-        with:
-          path: node_modules
-          key: node-modules-${{ hashFiles('package-lock.json') }}
-      - name: changelog
-        run: npm run semantic-release
+          cache: npm
+      - run: npm ci
+      - run: npm run semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   deploy:
     runs-on: ubuntu-latest
-    needs: changelog
+    needs: release
     if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
@@ -184,21 +110,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     concurrency: github-pages
     steps:
-      # The latest commit, so that the build contains the version of the release
-      - name: Check out repository code
-        uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
+          # The latest commit, so that the build contains the version of the release
           ref: main
-      - name: Use Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
-      - name: Install dependencies
-        run: npm ci
-      - name: build
-        run: npm run build
-      - name: Upload build
-        uses: actions/upload-pages-artifact@v5
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/browser
       - name: Deploy to GitHub Pages
