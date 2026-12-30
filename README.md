@@ -2,7 +2,7 @@
 
 A Sudoku game built with Angular and Angular Material.
 
-**Play:** https://marcel-tov.github.io/angular-sudoku/
+**Play:** https://marcel-tov.github.io/angular-sudoku/ (can be installed as an app and works offline)
 
 ## Tech Stack
 
@@ -65,7 +65,7 @@ npm run e2e -- --project=mobile-safari  # run one project only
 npm run e2e -- --ui                     # interactive test runner
 ```
 
-The projects are `chromium`, `firefox`, `mobile-chrome` (Pixel 7) and `mobile-safari` (iPhone 15). Playwright starts the dev server itself, or reuses one that is already running on port 4200.
+The projects are `chromium`, `firefox`, `mobile-chrome` (Pixel 7) and `mobile-safari` (iPhone 15). Playwright starts the dev server itself, or reuses one that is already running on port 4200. `e2e/offline.spec.ts` runs against the real build, because the dev server has no service worker.
 
 `e2e/accessibility.spec.ts` checks the game and every dialog with axe in light and dark mode.
 
@@ -97,6 +97,8 @@ Commit types that trigger a release:
 ## Deployment
 
 Every push to `main` is deployed to GitHub Pages after all checks have passed and the release has been created (job `deploy` in `.github/workflows/post-commit.yml`).
+
+The app can be installed and works offline. The service worker (`ngsw-config.json`) stores all files on the first visit. After a deployment it still starts the old version once and loads the new one in the background for the next start.
 
 The app is a single page without a router. Share links contain the puzzle behind the `#`: 81 characters, row by row, with `.` or `0` for empty cells.
 
