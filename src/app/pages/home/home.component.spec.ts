@@ -6,7 +6,7 @@ import {type Mock} from 'vitest';
 import {clickButton, find, query, render, textOf} from '../../../testing/component';
 import {CreationDialogComponent} from '../../core/creation-dialog/creation-dialog.component';
 import {FinishDialogComponent} from '../../core/finish-dialog/finish-dialog.component';
-import {ShareDialogComponent} from '../../core/share-dialog/share-dialog.component';
+import {ShareService} from '../../core/share/share.service';
 import {parseGrid} from '../../core/sudoku/grid';
 import {HomeComponent} from './home.component';
 
@@ -20,6 +20,7 @@ describe('HomeComponent', () => {
     let open: Mock;
     let openDialogs: Array<unknown>;
     let openSnackBar: Mock;
+    let share: Mock;
 
     const create = (hash: string = ''): void => {
         history.replaceState(null, '', `/#${hash}`);
@@ -47,11 +48,13 @@ describe('HomeComponent', () => {
         open = vi.fn().mockReturnValue({afterClosed: () => of(undefined)});
         openDialogs = [];
         openSnackBar = vi.fn();
+        share = vi.fn();
         localStorage.clear();
         TestBed.configureTestingModule({
             providers: [
                 {provide: MatDialog, useValue: {open, openDialogs}},
                 {provide: MatSnackBar, useValue: {open: openSnackBar}},
+                {provide: ShareService, useValue: {share}},
             ],
         });
     });
@@ -217,7 +220,7 @@ describe('HomeComponent', () => {
         selectCell(2);
         clickButton(fixture, '4, 7 left');
         clickButton(fixture, 'Share puzzle');
-        expect(open).toHaveBeenCalledWith(ShareDialogComponent, {data: {grid: parseGrid(PUZZLE)}});
+        expect(share).toHaveBeenCalledWith(parseGrid(PUZZLE));
     });
 
     it('starts a new game with the chosen difficulty', () => {

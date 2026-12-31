@@ -55,7 +55,7 @@ test('loads nothing from other servers', async ({page, baseURL}) => {
     });
     const sudoku = new SudokuPage(page);
     await sudoku.open(PUZZLE);
-    await sudoku.button('Share puzzle').click();
+    await sudoku.button('New game').click();
     await expect(sudoku.dialog).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(external).toEqual([]);

@@ -8,7 +8,7 @@ import {Direction, GameStore} from '../../core/game/game-store';
 import {GridFooterNavigationComponent} from '../../core/grid-footer-navigation/grid-footer-navigation.component';
 import {GridTopNavigationComponent} from '../../core/grid-top-navigation/grid-top-navigation.component';
 import {GridComponent} from '../../core/grid/grid.component';
-import {IShareDialogData, ShareDialogComponent} from '../../core/share-dialog/share-dialog.component';
+import {ShareService} from '../../core/share/share.service';
 import {generateSudoku} from '../../core/sudoku/generator';
 import {DIGITS, SudokuGrid, SudokuValue, parseGrid} from '../../core/sudoku/grid';
 
@@ -35,6 +35,7 @@ export class HomeComponent {
     protected readonly time = computed(() => formatTime(this.game.time()));
 
     private readonly dialog = inject(MatDialog);
+    private readonly shareService = inject(ShareService);
     private readonly snackBar = inject(MatSnackBar);
     private readonly gridComponent = viewChild.required(GridComponent);
 
@@ -42,7 +43,7 @@ export class HomeComponent {
         this.loadGame();
     }
 
-    /** Opens the puzzle of a share link (see ShareDialogComponent), the saved game or a new one. */
+    /** Opens the puzzle of a share link (see ShareService), the saved game or a new one. */
     protected loadGame(): void {
         const sharedPuzzle = location.hash.slice(1);
         const puzzle = parseGrid(sharedPuzzle);
@@ -73,8 +74,8 @@ export class HomeComponent {
         this.removePuzzleFromUrl();
     }
 
-    protected openShareDialog(): void {
-        this.dialog.open<ShareDialogComponent, IShareDialogData>(ShareDialogComponent, {data: {grid: this.game.puzzle()}});
+    protected sharePuzzle(): void {
+        void this.shareService.share(this.game.puzzle());
     }
 
     protected openCreationDialog(): void {
