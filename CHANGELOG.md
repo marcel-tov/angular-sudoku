@@ -1,3 +1,9 @@
+# [1.21.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.20.0...v1.21.0) (2026-12-31)
+
+### Features
+
+* share puzzles with the system menu or a copied link instead of a dialog ([#167](https://github.com/marcel-tov/angular-sudoku/issues/167)) ([07a5d78](https://github.com/marcel-tov/angular-sudoku/commit/07a5d78d22e94e8715bcb8ba2750e6e51c722319))
+
 # [1.20.0](https://github.com/marcel-tov/angular-sudoku/compare/v1.19.0...v1.20.0) (2026-12-30)
 
 ### Features
